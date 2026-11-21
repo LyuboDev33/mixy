@@ -28,7 +28,7 @@ class FrontEndController extends Controller
         }
 
         return view('Frontend.welcome', [
-            'brands'   => $this->brand1(),
+            // 'brands'   => $this->brand1(),
             'products' => $products,
         ]);
     }
@@ -43,8 +43,8 @@ class FrontEndController extends Controller
     public function about()
     {
         return view('Frontend.about', [
-            'brands'  => $this->brand1(),
-            'brands2' => $this->brand2(),
+            // 'brands'  => $this->brand1(),
+            // 'brands2' => $this->brand2(),
         ]);
     }
 
@@ -111,23 +111,23 @@ class FrontEndController extends Controller
         return view($view, compact('images'));
     }
 
-    /**
-     * Get the primary brand logos.
-     *
-     * @return array
-     */
-    private function brand1(): array
-    {
-        return File::files(public_path('assets/images/brands'));
-    }
+    // /**
+    //  * Get the primary brand logos.
+    //  *
+    //  * @return array
+    //  */
+    // private function brand1(): array
+    // {
+    //     return File::files(public_path('assets/images/brands'));
+    // }
 
-    /**
-     * Get the secondary brand logos.
-     *
-     * @return array
-     */
-    private function brand2(): array
-    {
-        return File::files(public_path('assets/images/brands_2'));
-    }
+    // /**
+    //  * Get the secondary brand logos.
+    //  *
+    //  * @return array
+    //  */
+    // private function brand2(): array
+    // {
+    //     return File::files(public_path('assets/images/brands_2'));
+    // }
 }

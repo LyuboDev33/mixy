@@ -1,534 +1,465 @@
 <x-frontend>
     @section('SEO')
-        <title>Онлайн магазин | ЮКОН</title>
-        <meta name="description" content="Разгледайте продуктите, кашоните и опаковките в онлайн магазина на ЮКОН.">
+        <title>Онлайн магазин | Mixy</title>
+        <meta name="description" content="Разгледайте продуктите, кашоните и опаковките в онлайн магазина на Mixy.">
         <meta name="robots" content="index,follow,max-image-preview:large">
         <link rel="canonical" href="{{ url()->current() }}">
         <meta property="og:locale" content="bg_BG">
         <meta property="og:type" content="website">
-        <meta property="og:site_name" content="ЮКОН">
-        <meta property="og:title" content="Онлайн магазин | ЮКОН">
+        <meta property="og:site_name" content="Mixy">
+        <meta property="og:title" content="Онлайн магазин | Mixy">
         <meta property="og:description" content="Кашони и опаковки от велпапе.">
         <meta property="og:url" content="{{ url()->current() }}">
         <meta name="twitter:card" content="summary_large_image">
         <link href="/assets/css/tom-select.css" rel="stylesheet">
     @endsection
 
-    <section class="catalog">
-        <div class="container">
-
-            {{-- Toolbar --}}
-            <div class="catalog-toolbar">
-
-                <div class="catalog-toolbar__summary">
-                    <span class="catalog-toolbar__search-icon">
-                        <i class="fa-solid fa-magnifying-glass"></i>
-                    </span>
-
-                    <span>
-                        Показване на
-                        <strong>{{ $products->firstItem() ?? 0 }}–{{ $products->lastItem() ?? 0 }}</strong>
-                        от
-                        <strong>{{ $products->total() }}</strong>
-                        продукта
-                    </span>
-                </div>
-
-                <div class="catalog-toolbar__actions">
-
-                    {{-- Desktop categories dropdown --}}
-                    <div class="catalog-dropdown" data-catalog-dropdown>
-                        <button type="button" class="catalog-pill catalog-pill--outline catalog-dropdown__trigger"
-                            aria-expanded="false" aria-controls="catalogCategoriesDropdown">
-                            <i class="fa-solid fa-layer-group"></i>
-                            Категории
-                            <i class="fa-solid fa-chevron-down catalog-pill__chevron"></i>
-                        </button>
-
-                        <div class="catalog-dropdown__panel catalog-categories-panel" id="catalogCategoriesDropdown"
-                            hidden>
-                            <div class="catalog-panel__heading">
-                                <span>Категории</span>
-                                <a href="{{ route('shop.index') }}">Всички продукти</a>
-                            </div>
-
-                            <ul class="catalog-category-tree">
-                                @foreach ($categoriesTree as $node)
-                                    @include('Frontend.shop.partials.category-tree', [
-                                        'node' => $node,
-                                        'activeSlug' => $category?->slug,
-                                    ])
-                                @endforeach
-                            </ul>
-                        </div>
-                    </div>
-
-                    {{-- Desktop filters dropdown --}}
-                    <div class="catalog-dropdown" data-catalog-dropdown>
-                        <button type="button" class="catalog-pill catalog-dropdown__trigger" aria-expanded="false"
-                            aria-controls="catalogFiltersDropdown">
-                            <i class="fa-solid fa-sliders"></i>
-                            Филтри
-                            <i class="fa-solid fa-chevron-down catalog-pill__chevron"></i>
-                        </button>
-
-                        <div class="catalog-dropdown__panel catalog-filters-panel" id="catalogFiltersDropdown" hidden>
-                            <div class="catalog-panel__heading">
-                                <span>Филтрирай продуктите</span>
-                            </div>
-
-                            @include('Frontend.shop.partials.catalog-filters')
-                        </div>
-
-                    </div>
-
-                    {{-- Mobile sidebar trigger --}}
-                    <button type="button" class="catalog-pill catalog-pill--mobile" id="catalogSidebarOpen"
-                        aria-controls="catalogSidebar" aria-expanded="false">
-                        <i class="fa-solid fa-sliders"></i>
-                        Категории и филтри
-                    </button>
-
-
-                    {{-- Currently applied filters: outside the dropdown --}}
-                    @include('Frontend.shop.partials.applied-filters')
-
-                </div>
-            </div>
-
-            @include('Frontend.shop.partials.breadcrumb', $breadcrumbs ?? [])
-
-
-            {{-- Active category / results --}}
-            @if ($category)
-                <div class="catalog-current-category">
-                    <span>Категория:</span>
-                    <strong>{{ $category->name }}</strong>
-                    <a href="{{ route('shop.index') }}" aria-label="Премахни категорията">
-                        <i class="fa-solid fa-xmark"></i>
-                    </a>
-                </div>
-            @endif
-
-            {{-- Products --}}
-            <div class="catalog-products">
-
-                @forelse ($products as $product)
-                    @php
-                        $prices = $product->prices->sortBy('min_quantity');
-                    @endphp
-
-                    <article class="catalog-product">
-
-                        <div class="catalog-product__image">
-                            @if ($product->discount)
-                                <span class="catalog-product__discount">
-                                    -{{ $product->discount }}%
-                                </span>
-                            @endif
-
-                            <a href="{{ route('shop.show', $product->slug) }}">
-                                <img src="{{ $product->main_image
-                                    ? asset('assets/images/products/' . $product->main_image)
-                                    : asset('assets/images/shop/shop-product-1-1.jpg') }}"
-                                    alt="{{ $product->name }}" loading="lazy">
-                            </a>
-
-                            <a href="{{ route('shop.show', $product->slug) }}" class="catalog-product__quick-view"
-                                aria-label="Разгледай {{ $product->name }}">
-                                <i class="fa-regular fa-eye"></i>
-                            </a>
-                        </div>
-
-                        <div class="catalog-product__body">
-
-                            @if ($product->categories->isNotEmpty())
-                                <div class="catalog-product__categories">
-                                    <p class="text-xl-start"> {{ $product->categories->pluck('name')->join(' > ') }}
-                                    </p>
-                                </div>
-                            @endif
-
-                            <h2 class="catalog-product__title">
-                                <a href="{{ route('shop.show', $product->slug) }}">
-                                    {{ $product->name }}
-                                </a>
-                            </h2>
-
-                            @if ($product->brand)
-                                <p class="catalog-product__brand">
-                                    Марка: <strong>{{ $product->brand }}</strong>
-                                </p>
-                            @endif
-
-                            <div class="catalog-product__prices">
-                                @if ($prices->isNotEmpty())
-                                    <div class="catalog-product__prices-title">
-                                        Цени според количеството
-                                    </div>
-
-                                    @foreach ($prices as $price)
-                                        <div class="catalog-price-row">
-                                            <span>
-                                                @if ($price->max_quantity)
-                                                    {{ $price->min_quantity }}–{{ $price->max_quantity }} бр.
-                                                @else
-                                                    {{ $price->min_quantity }}+ бр.
-                                                @endif
-                                            </span>
-
-                                            <span class="catalog-price-row__amount">
-                                                @if ($product->discount)
-                                                    <strong>
-                                                        {{ number_format($price->price * (1 - $product->discount / 100), 2) }}
-                                                        €
-                                                    </strong>
-                                                    <del>{{ number_format($price->price, 2) }} €</del>
-                                                @else
-                                                    <strong>{{ number_format($price->price, 2) }} €</strong>
-                                                @endif
-                                            </span>
-                                        </div>
-                                    @endforeach
-                                @else
-                                    <p class="catalog-product__unpriced">
-                                        Цена при запитване
-                                    </p>
-                                @endif
-                            </div>
-
-                            @if ($product->stock <= 0)
-                                <span class="catalog-product__stock">
-                                    Няма наличност
-                                </span>
-                            @endif
-
-                            <a href="{{ route('shop.show', $product->slug) }}" class="catalog-product__button">
-                                Разгледай
-                                <i class="fa-solid fa-arrow-right"></i>
-                            </a>
-
-                        </div>
-                    </article>
-
-                @empty
-                    <div class="catalog-empty">
-                        <i class="fa-solid fa-box-open"></i>
-                        <h3>Няма намерени продукти</h3>
-                        <p>
-                            {{ $category ? 'Няма налични продукти с избраните филтри.' : 'Все още няма налични продукти.' }}
-                        </p>
-                        <a href="{{ route('shop.index') }}" class="catalog-product__button">
-                            Покажи всички продукти
-                        </a>
-                    </div>
-                @endforelse
-
-            </div>
-
-            @if ($products->hasPages())
-                <div class="catalog-pagination">
-                    {{ $products->onEachSide(1)->withQueryString()->links() }}
-                </div>
-            @endif
-
+    <!-- component: electronics/page-header -->
+    <section class="ars-es-pagehead">
+        <div class="ars-container">
+            <nav class="ars-breadcrumb ars-es-crumbs" aria-label="Breadcrumb">
+                <ol>
+                    <li><a href="index.html">Home</a></li>
+                    <li aria-current="page">Shop</li>
+                </ol>
+            </nav>
+            <h1>Shop All Products</h1>
+            <p>Headphones, wearables, laptops, cameras and more – genuine products with a 2-year Arshan warranty.</p>
         </div>
     </section>
 
-    {{-- Mobile sidebar --}}
-    <div class="catalog-overlay" id="catalogOverlay"></div>
+    <!-- Catalog -->
+    <section class="ars-es-section ars-es-section--top " aria-label="Products">
+        <div class="ars-container">
+            <div class="ars-shop ars-es-shop" data-es-catalog data-per-page="9">
+                {{-- Mixy sidebar: keep the original drawer hooks and styling. --}}
+                <aside class="ars-filters ars-es-filters mixy-filters" id="ars-shop-filters"
+                    aria-label="Категории и филтри">
+                    <div class="ars-filters__head">
+                        <strong>Категории и филтри</strong>
+                        <button type="button" class="ars-icon-btn" data-ar-drawer-close aria-label="Затвори филтрите">
+                            <i class="ars-core-icon ars-icon ars-i-close" aria-hidden="true"></i>
+                        </button>
+                    </div>
 
-    <aside class="catalog-sidebar" id="catalogSidebar" aria-label="Категории и филтри" aria-hidden="true" inert>
-        <div class="catalog-sidebar__header">
+                    {{-- The existing Mixy drawer works unchanged. This GET form uses Yukon's filter slugs. --}}
+                    <form method="GET" action="{{ url()->current() }}" class="mixy-filter-form">
+                        <div class="ars-es-filter-search">
+                            <label class="ars-visually-hidden" for="mixy-shop-search">Търси продукти</label>
+                            <div class="ars-input-group">
+                                <i class="ars-core-icon ars-icon ars-i-search" aria-hidden="true"></i>
+                                <input class="ars-input" id="mixy-shop-search" name="q" type="search"
+                                    value="{{ request('q') }}" placeholder="Търси продукти..." autocomplete="off">
+                            </div>
+                        </div>
 
-            <button type="button" id="catalogSidebarClose" aria-label="Затвори">
-                <i class="fa-solid fa-xmark"></i>
-            </button>
-        </div>
+                        <details class="ars-filter ars-es-filter mixy-filter-section" open>
+                            <summary>Категории <i class="ars-core-icon ars-icon ars-i-chevron-down"
+                                    aria-hidden="true"></i></summary>
+                            <div class="ars-filter__body">
+                                <a href="{{ route('shop.index') }}"
+                                    class="mixy-category-all {{ $category ? '' : 'is-active' }}">
+                                    Всички продукти
+                                </a>
+                                <ul class="mixy-category-tree">
+                                    @foreach ($categoriesTree as $node)
+                                        @include('Frontend.shop.partials.category-tree', [
+                                            'node' => $node,
+                                            'activeSlug' => $category?->slug,
+                                        ])
+                                    @endforeach
+                                </ul>
+                            </div>
+                        </details>
 
-        <div class="catalog-sidebar__content">
+                        <hr>
 
-            <div class="catalog-sidebar__section">
-                <h3>Категории</h3>
+                        <h3>Филтри</h3>
 
-                <a href="{{ route('shop.index') }}" class="catalog-sidebar__all {{ $category ? '' : 'is-active' }}">
-                    Всички продукти
-                </a>
+                        {{-- Each attribute from the controller is a collapsible filter. --}}
+                        @foreach ($filters as $filter)
+                            <details class="ars-filter ars-es-filter mixy-filter-section mixy-attribute"
+                                @if (request()->filled($filter['slug'])) open @endif>
+                                <summary>
+                                    <span>{{ $filter['name'] }}</span>
+                                    <i class="ars-core-icon ars-icon ars-i-chevron-down" aria-hidden="true"></i>
+                                </summary>
+                                <div class="ars-filter__body">
+                                    <label class="mixy-filter-label" for="mixy-filter-{{ $loop->index }}">
+                                        {{ $filter['name'] }}
+                                    </label>
+                                    <select id="mixy-filter-{{ $loop->index }}" name="{{ $filter['slug'] }}"
+                                        class="ars-select mixy-filter-select">
+                                        <option value="">Всички</option>
+                                        @foreach ($filter['values'] as $value)
+                                            <option value="{{ $value['slug'] }}" @selected((string) request($filter['slug']) === (string) $value['slug'])>
+                                                {{ $value['name'] }}
+                                            </option>
+                                        @endforeach
+                                    </select>
+                                </div>
+                            </details>
+                        @endforeach
 
-                <ul class="catalog-category-tree">
-                    @foreach ($categoriesTree as $node)
-                        @include('Frontend.shop.partials.category-tree', [
-                            'node' => $node,
-                            'activeSlug' => $category?->slug,
+                        {{-- @if (collect($filters)->contains(fn($filter) => request()->filled($filter['slug'])))
+                            <div class="mixy-active-filters" aria-label="Приложени филтри">
+
+                                <div class="mixy-active-filters__heading">
+                                    <strong>Приложени филтри</strong>
+                                    <a href="{{ url()->current() }}">Изчисти всички</a>
+                                </div>
+
+                                <div class="mixy-active-filters__chips">
+
+                                    @foreach ($filters as $filter)
+                                        @if (request()->filled($filter['slug']))
+                                            <a class="mixy-filter-chip"
+                                                href="{{ request()->fullUrlWithoutQuery([$filter['slug'], 'page']) }}">
+                                                {{ $filter['name'] }}:
+                                                {{ collect($filter['values'])->firstWhere('slug', request($filter['slug']))['name'] ?? request($filter['slug']) }}
+
+                                                <span aria-hidden="true">×</span>
+                                            </a>
+                                        @endif
+                                    @endforeach
+
+                                </div>
+
+                            </div>
+                        @endif --}}
+
+                        <div class="mixy-filter-actions">
+                            <button type="submit" class="ars-btn ars-es-btn-primary mixy-filter-apply">
+                                <i class="fa-solid fa-sliders" aria-hidden="true"></i> Приложи филтрите
+                            </button>
+                            <a href="{{ url()->current() }}"
+                                class="ars-btn ars-es-btn-outline mixy-filter-clear">Изчисти</a>
+                        </div>
+                    </form>
+
+                    {{-- Keep the existing mobile drawer close hook. --}}
+                    <div class="ars-filters__actions mixy-filter-mobile-actions">
+                        <button type="button" class="ars-btn ars-es-btn-primary" data-ar-drawer-close>Затвори</button>
+                    </div>
+                </aside>
+                <div class="ars-es-shop__main">
+
+                    <div class="ars-toolbar ars-es-toolbar">
+
+                        <!-- Toolbar top -->
+                        <div class="mixy-toolbar-top">
+
+                            <!-- Open filters -->
+                            <button type="button" class="ars-btn ars-es-btn-outline ars-filter-open d-md-none"
+                                data-ar-drawer-open="ars-shop-filters">
+                                <span class="ars-es-ico ars-es-ico--filter" aria-hidden="true"></span>
+                                Филтри
+                            </button>
+
+                            @if ($products->hasPages())
+                                <div class="catalog-pagination">
+                                    {{ $products->onEachSide(1)->withQueryString()->links() }}
+                                </div>
+                            @endif
+
+                        </div>
+
+
+
+                        <!-- Breadcrumbs -->
+                        @include('Frontend.shop.partials.breadcrumb', [
+                            'breadcrumbs' => $breadcrumbs ?? 0,
                         ])
-                    @endforeach
-                </ul>
+
+                        <!-- Applied filters -->
+                        @if (collect($filters)->contains(fn($filter) => request()->filled($filter['slug'])))
+
+                            <div class="mixy-active-filters" aria-label="Приложени филтри">
+
+                                <div class="mixy-active-filters__heading">
+                                    <strong>Приложени филтри</strong>
+
+                                    <a href="{{ url()->current() }}">
+                                        Изчисти всички
+                                    </a>
+                                </div>
+
+                                <div class="mixy-active-filters__chips">
+
+                                    @foreach ($filters as $filter)
+                                        @if (request()->filled($filter['slug']))
+                                            <a class="mixy-filter-chip"
+                                                href="{{ request()->fullUrlWithoutQuery([$filter['slug'], 'page']) }}">
+                                                <span>
+                                                    {{ $filter['name'] }}:
+                                                    {{ collect($filter['values'])->firstWhere('slug', request($filter['slug']))['name'] ?? request($filter['slug']) }}
+                                                </span>
+
+                                                <span aria-hidden="true">×</span>
+                                            </a>
+                                        @endif
+                                    @endforeach
+
+                                </div>
+
+                            </div>
+
+                        @endif
+
+                    </div>
+                    <div class="ars-chips" data-es-chips></div>
+
+                    <div class="ars-es-grid ars-es-grid--3">
+
+                        @forelse ($products as $product)
+                            <article class="ars-product ars-es-card">
+
+                                <div class="ars-es-card__media">
+
+                                    <a class="ars-es-card__thumb" href="{{ route('shop.show', $product->slug) }}"
+                                        tabindex="-1" aria-hidden="true">
+                                        <img src="{{ $product->main_image
+                                            ? asset('assets/images/products/' . $product->main_image)
+                                            : asset('assets/images/shop/shop-product-1-1.jpg') }}"
+                                            alt="{{ $product->name }}" width="600" height="450" loading="lazy"
+                                            decoding="async">
+                                    </a>
+
+
+                                    <div class="ars-es-card__badges">
+
+                                        <!-- Discount: regular customers only -->
+                                        @if (!$isB2BClient && $product->discount > 0)
+                                            <span class="ars-es-badge ars-es-badge--sale">
+                                                −{{ $product->discount }}%
+                                            </span>
+                                        @endif
+
+                                        <!-- Out of stock -->
+                                        @if ($product->stock <= 0)
+                                            <span class="ars-es-badge ars-es-badge--sale">
+                                                Изчерпан
+                                            </span>
+                                        @endif
+
+                                        <!-- B2B customer -->
+                                        @if ($isB2BClient)
+                                            <span class="ars-es-badge ars-es-badge--new">
+                                                B2B
+                                            </span>
+                                        @endif
+
+                                    </div>
+
+
+                                    <div class="ars-es-card__tools">
+
+                                        <!-- View product -->
+                                        <a class="ars-es-tool" href="{{ route('shop.show', $product->slug) }}"
+                                            aria-label="Разгледай {{ $product->name }}">
+                                            <i class="ars-core-icon ars-icon ars-i-eye" aria-hidden="true"></i>
+                                        </a>
+
+                                    </div>
+
+                                </div>
+
+                                <div class="ars-es-card__body">
+
+                                    <!-- Categories -->
+                                    @if ($product->categories->isNotEmpty())
+                                        <span class="ars-es-card__cat">
+                                            {{ $product->categories->pluck('name')->join(' > ') }}
+                                        </span>
+                                    @endif
+
+                                    <!-- Product title -->
+                                    <h3 class="ars-es-card__title">
+
+                                        <a href="{{ route('shop.show', $product->slug) }}">
+                                            {{ $product->name }}
+                                        </a>
+
+                                    </h3>
+
+                                    <!-- SKU -->
+                                    @if ($product->sku)
+                                        <span class="ars-es-card__sku">
+                                            Арт. № {{ $product->sku }}
+                                        </span>
+                                    @endif
+
+                                    <div class="ars-es-card__foot">
+
+                                        <span class="ars-price ars-es-price">
+
+                                            @if ($isB2BClient)
+                                                <!-- B2B PRICE — NO DISCOUNT -->
+                                                <ins>
+                                                    <span class="text-black">
+                                                        <u>B2B цена</u>
+                                                    </span>
+
+                                                    {{ number_format($product->retailer_price, 2, ',', ' ') }} €
+                                                </ins>
+                                            @elseif ($product->discount > 0)
+                                                <!-- REGULAR PRICE WITH DISCOUNT -->
+                                                <ins>
+                                                    <span class="ars-visually-hidden">
+                                                        Цена с отстъпка
+                                                    </span>
+
+                                                    {{ number_format($product->price * (1 - $product->discount / 100), 2, ',', ' ') }}
+                                                    €
+                                                </ins>
+
+                                                <!-- ORIGINAL PRICE -->
+                                                <del>
+                                                    <span class="ars-visually-hidden">
+                                                        Редовна цена
+                                                    </span>
+
+                                                    {{ number_format($product->price, 2, ',', ' ') }} €
+                                                </del>
+                                            @else
+                                                <!-- REGULAR PRICE WITHOUT DISCOUNT -->
+                                                <ins>
+                                                    <span class="ars-visually-hidden">
+                                                        Цена
+                                                    </span>
+
+                                                    {{ number_format($product->price, 2, ',', ' ') }} €
+                                                </ins>
+                                            @endif
+
+                                        </span>
+
+                                        <!-- Add to cart -->
+                                        @if ($product->stock > 0)
+                                            <button type="button" class="ars-es-add"
+                                                data-product-id="{{ $product->id }}"
+                                                aria-label="Добави {{ $product->name }} в количката">
+
+                                                <span class="ars-es-ico ars-es-ico--cart" aria-hidden="true"></span>
+
+                                                <span class="ars-es-add__label">
+                                                    Добави
+                                                </span>
+
+                                            </button>
+                                        @else
+                                            <a href="{{ route('shop.show', $product->slug) }}" class="ars-es-add"
+                                                aria-label="Разгледай {{ $product->name }}">
+
+                                                <span class="ars-es-ico ars-es-ico--cart" aria-hidden="true"></span>
+
+                                                <span class="ars-es-add__label">
+                                                    Разгледай
+                                                </span>
+
+                                            </a>
+                                        @endif
+
+                                    </div>
+
+                                </div>
+
+                            </article>
+
+                        @empty
+
+                            <!-- =====================================
+             NO PRODUCTS FOUND
+             ===================================== -->
+
+                            <div class="ars-shop-empty">
+
+                                <h3>
+                                    Няма намерени продукти
+                                </h3>
+
+                                <p>
+                                    {{ $category ? 'Няма налични продукти с избраните филтри.' : 'Все още няма налични продукти.' }}
+                                </p>
+
+                                <a href="{{ route('shop.index') }}" class="ars-btn ars-es-btn-primary">
+                                    Покажи всички продукти
+                                </a>
+
+                            </div>
+                        @endforelse
+
+                    </div>
+
+                    <div class="ars-empty ars-es-empty" data-es-catalog-empty hidden>
+                        <span class="ars-es-empty__ico"><span class="ars-es-ico ars-es-ico--search"
+                                aria-hidden="true"></span></span><strong>No products match your filters</strong>
+                        <p>Try a different keyword, widen the price range or clear a filter.</p>
+                        <button type="button" class="ars-btn ars-es-btn-primary" data-es-filter-reset>Clear all
+                            filters</button>
+                    </div>
+                    <nav class="ars-pagination ars-es-pagination" data-es-pagination aria-label="Product pages">
+                    </nav>
+                </div>
             </div>
-
-            <hr>
-
-            <div class="catalog-sidebar__section">
-                <h3>Филтри</h3>
-                @include('Frontend.shop.partials.catalog-filters')
-            </div>
-
         </div>
-    </aside>
+    </section>
+    <!-- component: electronics/benefits -->
+    <section class="ars-es-section ars-es-section--flush ars-es-section--pb" aria-label="Why shop with Arshan">
+        <div class="ars-container">
+            <ul class="ars-es-benefits">
+                <li class="ars-es-benefit"><span class="ars-es-benefit__ico"><span
+                            class="ars-es-ico ars-es-ico--shipping"
+                            aria-hidden="true"></span></span><span><strong>Free Shipping</strong><small>On orders over
+                            $99</small></span></li>
+                <li class="ars-es-benefit"><span class="ars-es-benefit__ico"><span
+                            class="ars-es-ico ars-es-ico--return" aria-hidden="true"></span></span><span><strong>Easy
+                            Returns</strong><small>30 days money
+                            back</small></span></li>
+                <li class="ars-es-benefit"><span class="ars-es-benefit__ico"><span
+                            class="ars-es-ico ars-es-ico--payment"
+                            aria-hidden="true"></span></span><span><strong>Secure Payment</strong><small>100% secure
+                            checkout</small></span></li>
+                <li class="ars-es-benefit"><span class="ars-es-benefit__ico"><span
+                            class="ars-es-ico ars-es-ico--support" aria-hidden="true"></span></span><span><strong>24/7
+                            Support</strong><small>Dedicated tech
+                            experts</small></span></li>
+                <li class="ars-es-benefit"><span class="ars-es-benefit__ico"><span
+                            class="ars-es-ico ars-es-ico--gift" aria-hidden="true"></span></span><span><strong>Member
+                            Discount</strong><small>Exclusive
+                            member
+                            offers</small></span></li>
+            </ul>
+        </div>
+    </section>
+
+
 
     <script>
-        $(document).ready(function() {
-            initCatalogDropdowns();
-            initCatalogSidebar();
-            initCatalogOutsideClick();
-            initCatalogKeyboardEvents();
-            initCatalogCategoryTree();
-            initCatalogFilters();
-        });
-
-        /**
-         * Desktop categories and filters dropdowns.
-         */
-        function initCatalogDropdowns() {
-            $('[data-catalog-dropdown]').each(function() {
-                const dropdown = $(this);
-                const trigger = dropdown.find('.catalog-dropdown__trigger').first();
-                const panel = dropdown.find('.catalog-dropdown__panel').first();
-
-                if (!trigger.length || !panel.length) return;
-
-                trigger.on('click', function(event) {
-                    event.stopPropagation();
-
-                    const willOpen = panel.attr('hidden') !== undefined;
-
-                    closeCatalogDropdowns(dropdown);
-
-                    if (willOpen) {
-                        panel.removeAttr('hidden');
-                        dropdown.addClass('is-open');
-                        trigger.attr('aria-expanded', 'true');
-                    } else {
-                        panel.attr('hidden', '');
-                        dropdown.removeClass('is-open');
-                        trigger.attr('aria-expanded', 'false');
+        // Only category-tree behavior is added. Mixy's drawer open/close JS remains untouched.
+        document.addEventListener('DOMContentLoaded', function() {
+            const sidebar = document.getElementById('ars-shop-filters');
+            if (!sidebar) return;
+            sidebar.querySelectorAll('.mixy-category-tree').forEach(function(tree) {
+                tree.querySelectorAll('.shop-category__item.active').forEach(function(active) {
+                    let current = active;
+                    while (current && tree.contains(current)) {
+                        current.classList.add('open');
+                        const button = current.querySelector(
+                            ':scope > .shop-category__row > .category-toggle');
+                        if (button) button.setAttribute('aria-expanded', 'true');
+                        current = current.parentElement?.closest('.shop-category__item');
                     }
                 });
-            });
-        }
-
-        function closeCatalogDropdowns(except = null) {
-            $('[data-catalog-dropdown]').each(function() {
-                const dropdown = $(this);
-
-                if (except && dropdown[0] === except[0]) return;
-
-                dropdown.find('.catalog-dropdown__panel').first().attr('hidden', '');
-                dropdown.find('.catalog-dropdown__trigger').first().attr('aria-expanded', 'false');
-                dropdown.removeClass('is-open');
-            });
-        }
-
-        /**
-         * Mobile sidebar.
-         */
-        function initCatalogSidebar() {
-            const sidebar = $('#catalogSidebar');
-            const overlay = $('#catalogOverlay');
-            const openButton = $('#catalogSidebarOpen');
-            const closeButton = $('#catalogSidebarClose');
-
-            function setSidebarOpen(open) {
-                if (!sidebar.length || !overlay.length) return;
-
-                sidebar.toggleClass('is-open', open);
-                overlay.toggleClass('is-visible', open);
-                $('body').toggleClass('catalog-sidebar-open', open);
-
-                sidebar.attr('aria-hidden', String(!open));
-                sidebar.prop('inert', !open);
-                openButton.attr('aria-expanded', String(open));
-
-                if (open) {
-                    closeCatalogDropdowns();
-                    closeButton.trigger('focus');
-                } else {
-                    openButton.trigger('focus');
-                }
-            }
-
-            openButton.on('click', function() {
-                setSidebarOpen(true);
-            });
-
-            closeButton.on('click', function() {
-                setSidebarOpen(false);
-            });
-
-            overlay.on('click', function() {
-                setSidebarOpen(false);
-            });
-
-            window.setCatalogSidebarOpen = setSidebarOpen;
-        }
-
-        /**
-         * Close desktop dropdowns when clicking outside.
-         */
-        function initCatalogOutsideClick() {
-            $(document).on('click', function(event) {
-                if (!$(event.target).closest('[data-catalog-dropdown]').length) {
-                    closeCatalogDropdowns();
-                }
-
-                // Close individual filter panels when clicking outside their form.
-                if (!$(event.target).closest('.catalog-filter-form').length) {
-                    closeCatalogFilterPanels();
-                }
-            });
-        }
-
-        /**
-         * Escape closes dropdowns, filter panels, and the mobile sidebar.
-         */
-        function initCatalogKeyboardEvents() {
-            $(document).on('keydown', function(event) {
-                if (event.key !== 'Escape') return;
-
-                closeCatalogDropdowns();
-                closeCatalogFilterPanels();
-
-                if ($('#catalogSidebar').hasClass('is-open')) {
-                    window.setCatalogSidebarOpen?.(false);
-                }
-            });
-        }
-
-        /**
-         * Category tree.
-         */
-        function initCatalogCategoryTree() {
-            $('.catalog-category-tree').each(function() {
-                const tree = $(this);
-                const activeItem = tree.find('.shop-category__item.active').first();
-
-                if (activeItem.length) {
-                    let item = activeItem;
-
-                    while (item.length) {
-                        item.addClass('open');
-
-                        item.children('.shop-category__row')
-                            .find('.category-toggle')
-                            .first()
-                            .attr('aria-expanded', 'true');
-
-                        item = item.parent().closest('.shop-category__item');
-                    }
-                }
-
-                tree.on('click', '.category-toggle', function(event) {
+                tree.addEventListener('click', function(event) {
+                    const button = event.target.closest('.category-toggle');
+                    if (!button || !tree.contains(button)) return;
                     event.preventDefault();
-
-                    const button = $(this);
                     const item = button.closest('.shop-category__item');
-                    const willOpen = !item.hasClass('open');
-
-                    item.toggleClass('open', willOpen);
-                    button.attr('aria-expanded', String(willOpen));
+                    const open = item.classList.toggle('open');
+                    button.setAttribute('aria-expanded', String(open));
                 });
             });
-        }
-
-        /**
-         * Individual attribute filter dropdowns.
-         * Explicitly removes and restores the hidden attribute.
-         */
-        function initCatalogFilters() {
-            $(document).on('click', '.catalog-filter-trigger', function(event) {
-                event.preventDefault();
-                event.stopPropagation();
-
-                const trigger = $(this);
-                const panelId = trigger.attr('aria-controls');
-
-                if (!panelId) return;
-
-                // Search by ID directly. This also works when the partial
-                // is rendered in both the desktop dropdown and mobile sidebar.
-                const panel = document.getElementById(panelId);
-
-                if (!panel) {
-                    console.error('Catalog filter panel not found:', panelId);
-                    return;
-                }
-
-                const willOpen = panel.hasAttribute('hidden');
-
-                // Close all filter panels first.
-                closeCatalogFilterPanels();
-
-                if (willOpen) {
-                    // THE IMPORTANT PART: remove the actual HTML attribute.
-                    panel.removeAttribute('hidden');
-
-                    trigger.attr('aria-expanded', 'true');
-                    trigger.closest('.catalog-filter-item').addClass('is-open');
-                } else {
-                    panel.setAttribute('hidden', '');
-
-                    trigger.attr('aria-expanded', 'false');
-                    trigger.closest('.catalog-filter-item').removeClass('is-open');
-                }
-            });
-
-            // Update the selected value displayed in the filter heading.
-            $(document).on('change', '.catalog-filter-select', function() {
-                const select = $(this);
-                const selectedValue = select.val();
-                const selectedText = select.find('option:selected').text();
-                const item = select.closest('.catalog-filter-item');
-
-                item.find('.catalog-filter-trigger__selected')
-                    .text(selectedValue ? selectedText : 'Всички');
-            });
-
-            // Initialize Choices.js if it is loaded.
-            if (typeof Choices !== 'undefined') {
-                $('.catalog-filter-select').each(function() {
-                    if (this.choicesInstance) return;
-
-                    this.choicesInstance = new Choices(this, {
-                        searchEnabled: true,
-                        searchPlaceholderValue: 'Търси...',
-                        itemSelectText: '',
-                        shouldSort: false,
-                        allowHTML: false,
-                        placeholder: true,
-                        placeholderValue: 'Изберете от падащото меню',
-                        searchResultLimit: 200,
-                        renderChoiceLimit: -1,
-                        noResultsText: 'Няма намерени резултати',
-                        noChoicesText: 'Няма налични опции'
-                    });
-                });
-            }
-        }
-
-        /**
-         * Hide all individual filter panels.
-         */
-        function closeCatalogFilterPanels() {
-            document.querySelectorAll('.catalog-filter-panel').forEach(function(panel) {
-                panel.setAttribute('hidden', '');
-            });
-
-            document.querySelectorAll('.catalog-filter-trigger').forEach(function(trigger) {
-                trigger.setAttribute('aria-expanded', 'false');
-            });
-
-            document.querySelectorAll('.catalog-filter-item').forEach(function(item) {
-                item.classList.remove('is-open');
-            });
-        }
+        });
     </script>
 </x-frontend>

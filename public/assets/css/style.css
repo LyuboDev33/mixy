@@ -59,8 +59,8 @@ Notes:
     --line-height-base: 26px;
 
     /* Brand colors */
-    --primary: #C49A57;
-    --primary-rgb: 196, 154, 87;
+    --primary: #5B4CF0;
+    --primary-rgb: 91, 76, 240;
 
     --white: #FFFFFF;
     --white-rgb: 255, 255, 255;
@@ -68,32 +68,31 @@ Notes:
     --black: #000000;
 
     /* Dark charcoal */
-    --dark: #242B2D;
-    --dark-rgb: 36, 43, 45;
+    --dark: #0D1026;
+    --dark-rgb: 13, 16, 38;
 
     /* Typography colors */
-    --headings-color: #242B2D;
-    --body-color: #535353;
+    --headings-color: #12162F;
+    --body-color: #2A2F4A;
 
     /* Supporting colors */
-    --blue: #38464B;
-    --shade: #F3E9D6;
-    --light: #FAF7F1;
-    --light-alt: #F7F0E5;
+    --blue: #3D8EF5;
+    --shade: #E3DFFF;
+    --light: #F8F9FF;
+    --light-alt: #F0EEFF;
 
     /* Muted colors */
-    --mute: #7B7D78;
-    --mute-alt: #A9AAA4;
+    --mute: #6C7190;
+    --mute-alt: #9A9FB8;
 
     /* Borders */
-    --bs-border-color: #E1D7C8;
-    --theme-border: #E1D7C8;
+    --bs-border-color: #E8EAF6;
+    --theme-border: #E8EAF6;
 
     /* Status colors */
-    --success: #32815B;
-    --danger: #DC3545;
+    --success: #22B8A3;
+    --danger: #F0508A;
 }
-
 /* ========================================
    TEXT COLOR UTILITIES
 ======================================== */

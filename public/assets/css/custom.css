@@ -2,8 +2,8 @@
    CUSTOM HEADER & NAVIGATION
 ========================================== */
 .error-page {
-    --error-accent: #fc5523;
-    --error-accent-dark: #e54718;
+    --error-accent: #1355d7;
+    --error-accent-dark: #1355d7;
     --error-text: #1c2430;
     --error-muted: #7b8492;
 
@@ -467,7 +467,7 @@ body {
 
 .auth__input:focus {
     outline: none;
-    border-color: #fc5523;
+    border-color: #1355d7;
     box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
 }
 
@@ -510,7 +510,7 @@ body {
 }
 
 .auth__link {
-    color: #fc5523;
+    color: #1355d7;
     text-decoration: none;
     font-size: 0.9rem;
 }
@@ -529,7 +529,7 @@ body {
     height: 52px;
     border: none;
     border-radius: 8px;
-    background-color: #fc5523;
+    background-color: #1355d7;
     color: #fff;
     font-size: 1.05rem;
     font-weight: 600;
@@ -538,7 +538,7 @@ body {
 }
 
 .auth__button:hover {
-    background-color: #fb6e42;
+    background-color: #3169d9;
 }
 
 .auth__signup {

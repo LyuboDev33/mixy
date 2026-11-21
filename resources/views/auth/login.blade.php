@@ -61,7 +61,7 @@
 
                     <div class="text-center">
                         <div class="auth__logo">
-                            <x-logo width="120" />
+                            <x-logo width="250" />
                         </div>
 
                         <div class="auth__title">

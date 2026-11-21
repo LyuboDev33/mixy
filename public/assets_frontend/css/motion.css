@@ -1,0 +1,68 @@
+/* ==========================================================================
+   Arshan – Motion
+   Shared animation timings, scroll reveal and transition helpers for every
+   page.
+   Used by:    423 pages in 23 folders (demos/beauty, demos/furniture, elements …)
+   Load after: style.css
+   --------------------------------------------------------------------------
+   1. Accordions / FAQ              4. Card hover
+   2. Tabs, filters, lightbox       5. Scroll reveal
+   3. Component transition timing   6. Reduced motion
+   ========================================================================== */
+
+/* 1. Accordions / FAQ */
+details > summary { -webkit-tap-highlight-color: transparent; }
+:is(.ars-faq-x, .ars-core-faq-list, [data-accordion], .ars-accordion) details > summary,
+:is(.ars-faq-x, .ars-core-faq-list, [data-accordion], .ars-accordion) details > summary .ars-core-icon {
+  transition: color var(--ar-transition-base), background-color var(--ar-transition-base), transform var(--ar-transition-slow);
+}
+:is(.ars-faq-x, .ars-core-faq-list, [data-accordion], .ars-accordion) details {
+  transition: border-color var(--ar-transition-base), box-shadow var(--ar-transition-base), background-color var(--ar-transition-base);
+}
+/* main.js animates the height of a details while it opens or closes */
+details.is-animating { overflow: hidden; }
+
+/* 2. Tabs, filters, lightbox */
+@keyframes ar-fade-up { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@keyframes ar-fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes ar-scale-in { from { opacity: 0; transform: scale(.97); } to { opacity: 1; transform: none; } }
+
+.ars-tab-in { animation: ar-fade-up var(--ar-dur-slow) var(--ar-ease-out) both; }
+.ars-filter-in { animation: ar-scale-in var(--ar-dur-slow) var(--ar-ease-out) both; }
+[role="tab"] { transition: color var(--ar-transition-base), background-color var(--ar-transition-base), border-color var(--ar-transition-base), box-shadow var(--ar-transition-base); }
+
+dialog.ars-lightbox[open] { animation: ar-scale-in var(--ar-dur-slow) var(--ar-ease-out); }
+dialog.ars-lightbox[open]::backdrop { animation: ar-fade-in var(--ar-dur-base) var(--ar-ease-standard); }
+
+/* 3. Component transition timing */
+.ars-hdr-dd, .ars-hdr-mega { transition-duration: var(--ar-dur-base); transition-timing-function: var(--ar-ease-out); }
+.ars-filter-btn { transition: background-color var(--ar-transition-base), border-color var(--ar-transition-base), color var(--ar-transition-base), box-shadow var(--ar-transition-base); }
+.ars-demo-card .ars-thumb { transition: transform var(--ar-dur-slow) var(--ar-ease-out), box-shadow var(--ar-dur-slow) var(--ar-ease-out); }
+.ars-demo-card .ars-thumb__art { transition: transform 600ms var(--ar-ease-out); }
+.ars-demo-card:hover .ars-thumb__art { transform: scale(1.03); }
+
+/* 4. Card hover */
+.ars-feature, .ars-lib-col, .ars-el-link, .ars-f-card, .ars-plan {
+  transition: transform var(--ar-dur-slow) var(--ar-ease-out), box-shadow var(--ar-dur-slow) var(--ar-ease-out), border-color var(--ar-transition-base);
+}
+@media (hover: hover) {
+  .ars-feature:hover, .ars-lib-col:hover, .ars-f-card:hover { transform: translateY(-4px); border-color: var(--primary-100); box-shadow: var(--shadow); }
+  .ars-plan:hover { transform: translateY(-4px); }
+}
+
+/* 5. Scroll reveal */
+.ars-js [data-ar-reveal] {
+  opacity: 0; transform: translate3d(0, 24px, 0);
+  transition: opacity var(--ar-dur-reveal) var(--ar-ease-out), transform var(--ar-dur-reveal) var(--ar-ease-out);
+  transition-delay: calc(var(--ar-stagger, 0) * 80ms);
+}
+.ars-js [data-ar-reveal="fade"] { transform: none; }
+.ars-js [data-ar-reveal="scale"] { transform: scale(.96); }
+.ars-js [data-ar-reveal].is-revealed { opacity: 1; transform: none; }
+
+/* 6. Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  .ars-js [data-ar-reveal] { opacity: 1 !important; transform: none !important; }
+  .ars-tab-in, .ars-filter-in, dialog.ars-lightbox[open], dialog.ars-lightbox[open]::backdrop { animation: none !important; }
+  .ars-feature:hover, .ars-lib-col:hover, .ars-f-card:hover, .ars-plan:hover, .ars-demo-card:hover .ars-thumb__art { transform: none; }
+}

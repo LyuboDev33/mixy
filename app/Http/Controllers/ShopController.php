@@ -26,7 +26,6 @@ class ShopController extends Controller
         }
 
         $query = Product::with([
-            'prices',
             'categories',
             'attributeValues.type',
         ]);
@@ -203,6 +202,7 @@ class ShopController extends Controller
         ]);
     }
 
+
     /**
      * Show a specific product.
      *
@@ -212,7 +212,6 @@ class ShopController extends Controller
     public function show(string $slug)
     {
         $product = Product::with([
-            'prices',
             'categories.parent',
             'categories.children',
             'attributeValues.type',
@@ -236,28 +235,16 @@ class ShopController extends Controller
             $category = $category->parent;
         }
 
-        $prices = $product->prices
-            ->sortBy('min_quantity')
-            ->values();
-
+        // Calculate the product's price and discount.
+        $originalPrice = (float) $product->price;
         $discount = (float) ($product->discount ?? 0);
 
-        $priceTiers = $prices->map(function ($price) use ($discount) {
-            $originalPrice = (float) $price->price;
+        $finalPrice = round(
+            $originalPrice * (1 - $discount / 100),
+            2
+        );
 
-            return [
-                'min_quantity' => $price->min_quantity,
-                'max_quantity' => $price->max_quantity,
-                'original_price' => number_format($originalPrice, 2, '.', ''),
-                'price' => number_format(
-                    round($originalPrice * (1 - $discount / 100), 2),
-                    2,
-                    '.',
-                    ''
-                ),
-            ];
-        });
-
+        // Build product gallery.
         $galleryImages = collect();
 
         if ($product->main_image) {
@@ -275,10 +262,12 @@ class ShopController extends Controller
         return view('Frontend.shop.Show', [
             'product' => $product,
             'similarProducts' => $similarProducts,
-            'priceTiers' => $priceTiers,
+            'originalPrice' => number_format($originalPrice, 2, '.', ''),
+            'finalPrice' => number_format($finalPrice, 2, '.', ''),
             'galleryImages' => $galleryImages,
         ]);
     }
+
 
     /** Redirect after succesfull order */
     public function success()

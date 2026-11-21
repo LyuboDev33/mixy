@@ -171,6 +171,7 @@ class ShopService
         ]);
     }
 
+
     /**
      * Store the last 4 viewed products in the session.
      *
@@ -183,19 +184,6 @@ class ShopService
 
         // Remove the product if it has already been viewed.
         unset($lastViewedProducts[$product->id]);
-
-        // Get the product's quantity-based prices.
-        $prices = $product->prices
-            ->sortBy('min_quantity')
-            ->map(function ($price) {
-                return [
-                    'min_quantity' => $price->min_quantity,
-                    'max_quantity' => $price->max_quantity,
-                    'price' => (float) $price->price,
-                ];
-            })
-            ->values()
-            ->toArray();
 
         // Build each assigned category with its complete parent path.
         $categories = $product->categories
@@ -243,7 +231,7 @@ class ShopService
                 'slug' => $product->slug,
                 'url' => route('shop.show', $product->slug),
                 'image' => $product->main_image,
-                'prices' => $prices,
+                'price' => (float) $product->price,
                 'discount' => $product->discount,
                 'categories' => $categories,
             ],
@@ -254,6 +242,7 @@ class ShopService
 
         Session::put('lastViewedProducts', $lastViewedProducts);
     }
+
 
     /**
      * Apply the promo code
@@ -347,57 +336,4 @@ class ShopService
 
 
 
-    /**
-     * Calculate product pricing based on the requested quantity.
-     *
-     * The applicable price is determined by the highest
-     * min_quantity that is less than or equal to the quantity.
-     *
-     * @param Product $product
-     * @param int $quantity
-     * @return array
-     */
-    public static function calculateProductPrice(Product $product, int $quantity): array
-    {
-        if ($quantity < 1) {
-            throw new \InvalidArgumentException(
-                'Количеството трябва да бъде поне 1.'
-            );
-        }
-
-        // Find the applicable quantity-based price.
-        $priceTier = $product->prices()
-            ->where('min_quantity', '<=', $quantity)
-            ->orderByDesc('min_quantity')
-            ->first();
-
-        if (!$priceTier) {
-            throw new \InvalidArgumentException(
-                'Няма определена цена за избраното количество.'
-            );
-        }
-
-        // Original unit price from the database.
-        $originalUnitPrice = (float) $priceTier->price;
-
-        // Product discount percentage.
-        $discount = (float) ($product->discount ?? 0);
-
-        // Final unit price after discount.
-        $unitPrice = round(
-            $originalUnitPrice * (1 - $discount / 100),
-            2
-        );
-
-        // Total price for the requested quantity.
-        $totalPrice = round($unitPrice * $quantity, 2);
-
-        return [
-            'quantity' => $quantity,
-            'original_unit_price' => $originalUnitPrice,
-            'unit_price' => $unitPrice,
-            'total_price' => $totalPrice,
-            'discount' => $discount,
-        ];
-    }
 }

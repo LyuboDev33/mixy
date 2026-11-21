@@ -2,24 +2,49 @@
 
 namespace App\Providers;
 
+use App\Models\Role;
 use Illuminate\Pagination\Paginator;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
 {
-    /**
-     * Register any application services.
-     */
     public function register(): void
     {
         //
     }
 
-    /**
-     * Bootstrap any application services.
-     */
     public function boot(): void
     {
+        View::composer('*', function ($view) {
+            $view->with('isB2BClient', $this->isB2BClient());
+        });
+
         Paginator::useBootstrapFive();
+    }
+
+    /**
+     * Check whether the authenticated user is a B2B client.
+     */
+    private function isB2BClient(): bool
+    {
+        if (!Auth::check()) {
+            return false;
+        }
+
+        $userId = Auth::id();
+
+        return Cache::remember(
+            "user:{$userId}:is_b2b_client",
+            now()->addMinutes(30),
+            fn () => DB::table('role_user')
+                ->join('roles', 'roles.id', '=', 'role_user.role_id')
+                ->where('role_user.user_id', $userId)
+                ->where('roles.role_name', Role::CLIENT_TYPE_B2B)
+                ->exists()
+        );
     }
 }

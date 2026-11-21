@@ -19,13 +19,16 @@ return new class extends Migration
             $table->string('sku')->unique();
             $table->string('slug')->unique();
             $table->text('description');
+            $table->integer('discount')->nullable();
 
             // Inventory
-            $table->unsignedInteger('stock')->default(0);
+            $table->unsignedInteger('stock')->default(1);
+
 
             // Pricing
+            $table->decimal('purchase_price', 10, 2);
+            $table->decimal('retailer_price', 10, 2);
             $table->decimal('price', 10, 2);
-            $table->decimal('discount_price', 10, 2)->nullable();
 
             // Additional information
             $table->text('video_link')->nullable();

@@ -1,3 +1,4 @@
+
 <x-backend>
 
     <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
@@ -139,110 +140,113 @@
 
                                                 </div>
 
-                                                {{-- ================= QUANTITY PRICING ================= --}}
+                                                {{-- ================= PRODUCT PRICING ================= --}}
 
                                                 <div class="mb-3">
 
                                                     <h6 class="fw-bold mb-2">
                                                         <i class="fa-solid fa-tags me-1"></i>
-                                                        Цени според количеството
+                                                        Ценообразуване
                                                     </h6>
 
-                                                    @if ($product->prices->isNotEmpty())
-                                                        <div class="table-responsive">
+                                                    <div class="table-responsive">
 
-                                                            <table
-                                                                class="table table-sm table-bordered align-middle mb-0">
+                                                        <table class="table table-sm table-bordered align-middle mb-0">
 
-                                                                <thead class="table-light">
-                                                                    <tr>
-                                                                        <th>От</th>
-                                                                        <th>До</th>
-                                                                        <th>Цена/бр.</th>
-                                                                    </tr>
-                                                                </thead>
+                                                            <tbody>
 
-                                                                <tbody>
+                                                                {{-- PURCHASE PRICE --}}
 
-                                                                    @foreach ($product->prices->sortBy('min_quantity') as $price)
-                                                                        <tr>
+                                                                <tr>
+                                                                    <td class="small">
+                                                                        Доставна цена
+                                                                    </td>
 
-                                                                            {{-- MIN QUANTITY --}}
+                                                                    <td class="text-end fw-bold">
+                                                                        {{ number_format($product->purchase_price, 2) }} €
+                                                                    </td>
+                                                                </tr>
 
-                                                                            <td>
-                                                                                {{ $price->min_quantity }}
-                                                                            </td>
+                                                                {{-- B2B PRICE --}}
 
-                                                                            {{-- MAX QUANTITY --}}
+                                                                <tr>
+                                                                    <td class="small">
+                                                                        B2B цена
+                                                                    </td>
 
-                                                                            <td>
-                                                                                {{ $price->max_quantity ?? '∞' }}
-                                                                            </td>
+                                                                    <td class="text-end fw-bold">
+                                                                        {{ number_format($product->retailer_price, 2) }} €
+                                                                    </td>
+                                                                </tr>
 
-                                                                            {{-- PRICE --}}
+                                                                {{-- END CUSTOMER PRICE --}}
 
-                                                                            <td>
+                                                                <tr>
+                                                                    <td class="small">
+                                                                        Крайна цена
+                                                                    </td>
 
-                                                                                @if ($product->discount)
-                                                                                    <div class="d-flex flex-column">
+                                                                    <td class="text-end">
 
-                                                                                        <del class="text-muted small">
-                                                                                            {{ number_format($price->price, 2) }}
-                                                                                            €
-                                                                                        </del>
+                                                                        @if ($product->discount > 0)
 
-                                                                                        <span
-                                                                                            class="text-danger fw-bold">
-                                                                                            {{ number_format($price->price - ($price->price * $product->discount) / 100, 2) }}
-                                                                                            €
-                                                                                        </span>
+                                                                            <div class="d-flex flex-column align-items-end">
 
-                                                                                    </div>
-                                                                                @else
-                                                                                    <span class="fw-bold">
-                                                                                        {{ number_format($price->price, 2) }}
-                                                                                        €
-                                                                                    </span>
-                                                                                @endif
+                                                                                <del class="text-muted small">
+                                                                                    {{ number_format($product->price, 2) }} €
+                                                                                </del>
 
-                                                                            </td>
+                                                                                <span class="text-danger fw-bold">
+                                                                                    {{ number_format($product->price - ($product->price * $product->discount) / 100, 2) }} €
+                                                                                </span>
 
-                                                                        </tr>
-                                                                    @endforeach
+                                                                            </div>
 
-                                                                </tbody>
+                                                                        @else
 
-                                                            </table>
+                                                                            <span class="fw-bold">
+                                                                                {{ number_format($product->price, 2) }} €
+                                                                            </span>
 
-                                                        </div>
+                                                                        @endif
 
-                                                        {{-- DISCOUNT BADGE --}}
+                                                                    </td>
+                                                                </tr>
 
-                                                        @if ($product->discount)
-                                                            <div class="mt-2">
+                                                            </tbody>
 
-                                                                <span class="badge bg-danger">
-                                                                    Отстъпка: -{{ $product->discount }}%
-                                                                </span>
+                                                        </table>
 
-                                                            </div>
-                                                        @endif
-                                                    @else
-                                                        <div class="alert alert-warning py-2 px-3 mb-0 small">
+                                                    </div>
 
-                                                            <i class="fa-solid fa-triangle-exclamation me-1"></i>
+                                                    {{-- DISCOUNT BADGE --}}
 
-                                                            Няма добавени цени към този продукт.
+                                                    @if ($product->discount > 0)
+                                                        <div class="mt-2">
+
+                                                            <span class="badge bg-danger">
+                                                                Отстъпка: -{{ $product->discount }}%
+                                                            </span>
 
                                                         </div>
                                                     @endif
 
                                                 </div>
 
+                                                {{-- ================= STOCK ================= --}}
+
+                                                <div class="mb-3">
+
+                                                    <p class="small text-muted mb-0">
+                                                        <strong>Наличност:</strong>
+                                                        {{ $product->stock }} бр.
+                                                    </p>
+
+                                                </div>
+
                                                 {{-- ================= ACTION BUTTONS ================= --}}
 
-                                                <div
-                                                    class="product__all-btn-box d-flex gap-2 flex-column pe-3 ps-3 mt-auto">
+                                                <div class="product__all-btn-box d-flex gap-2 flex-column pe-3 ps-3 mt-auto">
 
                                                     <a class="btn btn-info p-2 text-white rounded-pill"
                                                         href="{{ route('admin.products.show', $product->slug) }}">

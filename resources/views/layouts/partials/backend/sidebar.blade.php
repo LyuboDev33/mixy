@@ -2,7 +2,7 @@
 
     <div class="dashboard-sidebar__header">
         <a href="{{ route('dashboard') }}" class="dashboard-sidebar__logo">
-            <x-logo width="100" />
+            <x-logo width="250" />
         </a>
 
         <button type="button" class="dashboard-sidebar__close" data-sidebar-close aria-label="Затвори">
@@ -66,15 +66,6 @@
                     <span>Промо кодове</span>
                 </a>
             </li>
-
-            <li>
-                <a href="{{ route('admin.offers.index') }}"
-                    class="{{ request()->routeIs('admin.offers.*') ? 'is-active' : '' }}">
-                    <i class="fa-solid fa-file-invoice"></i>
-                    <span>Оферти от клиенти</span>
-                </a>
-            </li>
-
 
 
             {{-- <li>

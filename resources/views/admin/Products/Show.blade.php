@@ -93,6 +93,7 @@
         @endif
 
 
+
         <form method="POST" action="{{ route('admin.product.update', $product) }}" enctype="multipart/form-data">
             @csrf
             @method('PUT')
@@ -108,7 +109,8 @@
 
                 <div class="col-lg-3">
                     <label>SKU</label>
-                    <input value="{{ $product->sku }}" type="text" name="sku" class="form-control" required>
+                    <input type="text" name="sku" class="form-control" value="{{ old('sku', $product->sku) }}"
+                        required>
                 </div>
 
                 <div class="col-lg-4">
@@ -116,26 +118,68 @@
                     <select name="category_id" class="form-control" required>
                         <option value="">Избери категория</option>
                         @foreach ($categories as $category)
-                            <option value="{{ $category['id'] }}"
-                                {{ old('category_id', $product->category_id) == $category['id'] ? 'selected' : '' }}>
+                            <option value="{{ $category['id'] }}" @selected(old('category_id', $product->category_id) == $category['id'])>
                                 {{ $category['path'] }}
                             </option>
                         @endforeach
                     </select>
                 </div>
 
-                <div class="col-lg-1">
+                <div class="col-lg-2">
                     <label>Наличност</label>
-                    <input type="text" name="stock" class="form-control"
-                        value="{{ old('stock', $product->stock) }}">
+                    <input type="number" name="stock" class="form-control"
+                        value="{{ old('stock', $product->stock) }}" min="0" required>
                 </div>
 
-                <div class="col-lg-1">
-                    <label>Отстъпка</label>
+                {{-- ================= PRICING ================= --}}
+                <div class="col-lg-12">
+                    <hr>
+                    <h5 class="mb-3">Ценообразуване</h5>
+                </div>
+
+                <div class="col-lg-3">
+                    <label>Доставна цена (€)</label>
+                    <input type="number" name="purchase_price" class="form-control"
+                        value="{{ old('purchase_price', $product->purchase_price) }}" min="0" step="0.01"
+                        required>
+
+                    @error('purchase_price')
+                        <div class="text-danger">{{ $message }}</div>
+                    @enderror
+                </div>
+
+                <div class="col-lg-3">
+                    <label>B2B цена (€)</label>
+                    <input type="number" name="retailer_price" class="form-control"
+                        value="{{ old('retailer_price', $product->retailer_price) }}" min="0" step="0.01"
+                        required>
+
+                    @error('retailer_price')
+                        <div class="text-danger">{{ $message }}</div>
+                    @enderror
+                </div>
+
+                <div class="col-lg-3">
+                    <label>Крайна продажна цена (€)</label>
+                    <input type="number" name="price" class="form-control"
+                        value="{{ old('price', $product->price) }}" min="0" step="0.01" required>
+
+                    @error('price')
+                        <div class="text-danger">{{ $message }}</div>
+                    @enderror
+                </div>
+
+                <div class="col-lg-3">
+                    <label>Отстъпка (%)</label>
                     <input type="number" name="discount" class="form-control"
-                        value="{{ old('discount', $product->discount) }}">
+                        value="{{ old('discount', $product->discount) }}" min="0" max="99" step="1">
+
+                    @error('discount')
+                        <div class="text-danger">{{ $message }}</div>
+                    @enderror
                 </div>
 
+                {{-- ================= ADDITIONAL INFO ================= --}}
                 <div class="col-lg-6">
                     <label>Видео линк</label>
                     <input type="text" name="video_link" class="form-control"
@@ -166,7 +210,6 @@
                 <div class="col-lg-4">
                     <label>Галерия (множество снимки)</label>
 
-
                     @if (!empty($product->gallery))
                         <div class="mb-2 d-flex flex-wrap gap-2">
 
@@ -180,7 +223,6 @@
                                         download="{{ $galleryImage }}" class="gallery-image-download">
 
                                         <i class="fa-solid fa-download"></i>
-
                                     </a>
 
                                     <button type="button" class="gallery-img-bin__delete"
@@ -195,12 +237,11 @@
                         </div>
                     @endif
 
-
                     <input type="file" name="gallery[]" class="form-control" accept="image/*" multiple>
                     <small class="text-muted">Качването на нови снимки ще ги добави към съществуващите.</small>
                 </div>
 
-
+                {{-- ================= DYNAMIC ATTRIBUTES ================= --}}
                 @if ($attributeTypes->isNotEmpty())
                     <div class="col-lg-12">
                         <hr>
@@ -215,6 +256,7 @@
 
                             <select id="attribute-{{ $type->id }}" name="attribute_values[{{ $type->id }}]"
                                 class="form-select attribute-choice" data-placeholder="Започни да пишеш...">
+
                                 <option value="">Избери стойност</option>
 
                                 @foreach ($type->values as $value)
@@ -233,7 +275,7 @@
                     @endforeach
                 @endif
 
-                {{-- ================= SUBMIT + DELETE ================= --}}
+                {{-- ================= SUBMIT ================= --}}
                 <div class="col-lg-12 d-flex justify-content-between mt-4">
                     <button type="submit" class="btn btn-primary rounded-5 px-4">
                         Запази промените
@@ -243,44 +285,7 @@
             </div>
         </form>
 
-        {{-- ================= QUANTITY PRICING (SEPARATE AJAX FORM) ================= --}}
-        <div class="card shadow-sm border-0 my-4">
-            <div class="card-body">
-                <h5 class="mb-3">Цени според количеството</h5>
 
-                <div id="product-prices-list" class="mb-4">
-                    @include('admin.components.create-product-pricing', ['prices' => $product->prices])
-                </div>
-
-                <form id="create-product-price-form" method="POST"
-                    action="{{ route('admin.products.prices.store', $product->id) }}">
-                    @csrf
-                    <div class="row g-3 align-items-end">
-                        <div class="col-md-3">
-                            <label for="min_quantity" class="form-label">От (бр.)</label>
-                            <input type="number" min="1" step="1" id="min_quantity"
-                                name="min_quantity" class="form-control" required>
-                        </div>
-                        <div class="col-md-3">
-                            <label for="max_quantity" class="form-label">До (бр.)</label>
-                            <input type="number" min="1" step="1" id="max_quantity"
-                                name="max_quantity" class="form-control" placeholder="Без ограничение">
-                        </div>
-                        <div class="col-md-3">
-                            <label for="price" class="form-label">Цена за 1 бр. (€)</label>
-                            <input type="number" min="0" step="0.01" id="price" name="price"
-                                class="form-control" required>
-                        </div>
-                        <div class="col-md-3">
-                            <button type="submit" id="create-price-button" class="btn btn-primary w-100">
-                                Добави цена
-                            </button>
-                        </div>
-                    </div>
-                </form>
-                <div id="price-form-message" class="mt-3" role="status" aria-live="polite"></div>
-            </div>
-        </div>
 
         <form method="POST" action="{{ route('admin.products.destroy', $product->slug) }}"
             onsubmit="return confirm('Сигурен ли си, че искаш да изтриеш този продукт?');" class="mt-3">

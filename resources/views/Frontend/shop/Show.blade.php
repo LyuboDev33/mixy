@@ -1,10 +1,8 @@
 <x-frontend>
-
     @section('SEO')
         <title>{{ $product->name }} | ЮКОН – Картонени кутии и опаковки</title>
 
         <meta name="description" content="{{ strip_tags($product->description ?? '') }}">
-
         <meta name="robots" content="index,follow,max-image-preview:large">
 
         <link rel="canonical" href="{{ route('shop.show', $product->slug) }}">
@@ -12,23 +10,17 @@
         <meta property="og:locale" content="bg_BG">
         <meta property="og:type" content="product">
         <meta property="og:site_name" content="ЮКОН">
-
         <meta property="og:title" content="{{ $product->name }} | ЮКОН">
-
         <meta property="og:description" content="{{ strip_tags($product->description ?? '') }}">
-
         <meta property="og:url" content="{{ route('shop.show', $product->slug) }}">
 
         @if ($product->main_image)
             <meta property="og:image" content="{{ asset('assets/images/products/' . $product->main_image) }}">
-
             <meta property="og:image:alt" content="{{ $product->name }}">
         @endif
 
         <meta name="twitter:card" content="summary_large_image">
-
         <meta name="twitter:title" content="{{ $product->name }} | ЮКОН">
-
         <meta name="twitter:description" content="{{ strip_tags($product->description ?? '') }}">
 
         @if ($product->main_image)
@@ -37,890 +29,553 @@
     @endsection
 
 
-    <!-- Product Details -->
-    <section class="product-details sec-padding yukon-product-page">
-        <div class="container">
-            <div class="row">
+    <section class="ars-es-pagehead ars-es-pagehead--slim">
+        <div class="ars-container">
+            <nav class="ars-breadcrumb ars-es-crumbs" aria-label="Навигация">
+                <ol>
+                    <li><a href="{{ url('/') }}">Начало</a></li>
+                    <li><a href="{{ route('shop.index') }}">Магазин</a></li>
+                    @if ($product->categories->isNotEmpty())
+                        <li>{{ $product->categories->first()->name }}</li>
+                    @endif
+                    <li aria-current="page">{{ $product->name }}</li>
+                </ol>
+            </nav>
+        </div>
+    </section>
 
-                <!-- Product Gallery -->
-
-                <!-- Product Gallery -->
-                <div class="col-xl-6">
-
-                    <div class="product-media mb-3">
-
-                        @if ($galleryImages->isNotEmpty())
-
-                            <!-- Main Product Image -->
-                            <div class="product-details__img mb-3">
-
-                                <a href="{{ $galleryImages->first() }}" data-fancybox="product-gallery"
-                                    class="d-block">
-
-                                    <img src="{{ $galleryImages->first() }}" alt="{{ $product->name }}"
-                                        class="img-fluid w-100 rounded-3">
-
-                                </a>
-
-                            </div>
-
-                            <!-- Gallery Thumbnails -->
-                            @if ($galleryImages->count() > 1)
-
-                                <div class="product-gallery gap-2">
-                                    @foreach ($galleryImages->skip(1) as $image)
-                                        <a href="{{ $image }}" data-fancybox="product-gallery"
-                                            class="product-gallery__item">
-
-                                            <img src="{{ $image }}" alt="{{ $product->name }}"
-                                                class="img-fluid rounded-3">
-
-                                        </a>
-                                    @endforeach
-                                </div>
-
-                            @endif
-
-                        @endif
-
+    <!-- Single product -->
+    <section class="ars-es-section ars-es-section--top" aria-label="Продукт">
+        <div class="ars-container">
+            <div class="ars-single ars-es-single">
+                <div role="region" class="ars-gallery ars-es-gallery" data-ar-gallery tabindex="0"
+                    aria-label="Снимки на продукта, използвайте стрелките за навигация">
+                    <div class="ars-gallery__thumbs" data-es-gallery-thumbs="">
+                        @foreach ($galleryImages as $image)
+                            <button type="button" class="ars-gallery__thumb" data-ar-gallery-thumb=""
+                                data-src="{{ $image }}" data-alt="{{ $product->name }}"
+                                aria-current="{{ $loop->first ? 'true' : 'false' }}"
+                                aria-label="Покажи снимка {{ $loop->iteration }}"><img src="{{ $image }}"
+                                    alt="{{ $product->name }}" width="600" height="450" loading="lazy"></button>
+                        @endforeach
                     </div>
-
+                    <div class="ars-gallery__main" data-ar-gallery-main="">
+                        @if ((float) $product->discount > 0)
+                            <span class="ars-gallery__badge" data-es-single-badge=""><span
+                                    class="ars-es-badge ars-es-badge--deal">-{{ (float) $product->discount }}%</span></span>
+                        @endif
+                        @if ($galleryImages->isNotEmpty())
+                            <img src="{{ $galleryImages->first() }}" alt="{{ $product->name }}" width="1200"
+                                height="900" fetchpriority="high">
+                        @endif
+                        @if ($galleryImages->count() > 1)
+                            <button type="button" class="ars-gallery__nav ars-gallery__nav--prev"
+                                data-ar-gallery-prev="" aria-label="Предишна снимка">
+                                <i class="ars-core-icon ars-icon ars-i-chevron-left" aria-hidden="true"></i>
+                            </button>
+                            <button type="button" class="ars-gallery__nav ars-gallery__nav--next"
+                                data-ar-gallery-next="" aria-label="Следваща снимка">
+                                <i class="ars-core-icon ars-icon ars-i-chevron-right" aria-hidden="true"></i>
+                            </button>
+                            <span class="ars-gallery__counter" data-ar-gallery-count="">1 /
+                                {{ $galleryImages->count() }}</span>
+                        @endif
+                    </div>
                 </div>
 
-
-
-
-                <!-- Product Information -->
-                <div class="col-xl-6 mt-4 mt-xl-0 yukon-product-info-column">
-
-                    <div class="product-info yukon-product-card">
-
-                        <h1 class="display-3 yukon-product-title">
-                            {{ $product->name }}
-                        </h1>
-                        <div>
-                            <h3>Описание на продукта: </h3>
-                            {!! $product->description !!}
-                        </div>
-
-
-                        <!-- Quantity Pricing Table -->
-                        <div class="product-quantity-prices yukon-price-tiers my-4 shadow">
-
-                            <h4 class="mb-3">
-                                Цени според количеството
-                            </h4>
-
-                            @if ($priceTiers->isNotEmpty())
-
-                                <div class="table-responsive">
-
-                                    <table class="table align-middle yukon-tier-table">
-
-                                        <thead>
-                                            <tr>
-                                                <th>Количество</th>
-                                                <th class="text-end">Цена за брой</th>
-                                            </tr>
-                                        </thead>
-
-                                        <tbody id="productPriceTiers">
-
-                                            @foreach ($priceTiers as $tier)
-                                                <tr data-min="{{ $tier['min_quantity'] }}"
-                                                    data-max="{{ $tier['max_quantity'] }}"
-                                                    data-price="{{ $tier['price'] }}"
-                                                    data-original-price="{{ $tier['original_price'] }}">
-
-                                                    <td>
-                                                        @if ($tier['max_quantity'] !== null)
-                                                            {{ $tier['min_quantity'] }}
-                                                            –
-                                                            {{ $tier['max_quantity'] }}
-                                                            бр.
-                                                        @else
-                                                            От {{ $tier['min_quantity'] }} бр.
-                                                        @endif
-                                                    </td>
-
-                                                    <td class="text-end">
-
-                                                        <strong>
-                                                            {{ $tier['price'] }} €
-                                                        </strong>
-
-                                                        @if ($product->discount)
-                                                            <del class="text-muted small ms-2">
-                                                                {{ $tier['original_price'] }} €
-                                                            </del>
-                                                        @endif
-
-                                                    </td>
-
-                                                </tr>
-                                            @endforeach
-
-                                        </tbody>
-
-                                    </table>
-
-                                </div>
-                            @else
-                                <div class="alert alert-warning">
-                                    Все още няма определени цени за този продукт.
-                                </div>
-
+                <div class="ars-summary ars-es-summary" data-es-buy>
+                    <span class="ars-summary__cat"
+                        data-es-single-brand="">{{ $product->categories->pluck('name')->join(' · ') }}</span>
+                    <h1 class="ars-summary__title ars-es-summary__title" data-es-single-name="">{{ $product->name }}
+                    </h1>
+                    <div class="ars-summary__rating">
+                        <span class="ars-rating ars-es-rating">
+                            <span class="ars-stars" role="img" aria-label="Оценките все още не са налични"></span>
+                        </span>
+                        <a href="#ars-tab-отзива-panel" data-es-open-отзива="">
+                            <span data-es-single-отзива="">0</span>
+                            отзива
+                        </a>
+                        <span class="ars-es-stock ars-es-stock--low"
+                            data-es-single-stock="">{{ (int) $product->stock > 0 ? 'В наличност: ' . $product->stock . ' бр.' : 'Изчерпан' }}</span>
+                    </div>
+                    <div class="ars-summary__price" data-es-single-price=""><span
+                            class="ars-price ars-es-price ars-es-price--lg"><ins><span
+                                    class="ars-visually-hidden">Цена </span>{{ $finalPrice }} €</ins>
+                            @if ((float) $product->discount > 0)
+                                <del><span class="ars-visually-hidden">Стара цена </span>{{ $originalPrice }} €</del>
                             @endif
-
+                        </span>
+                        @if ((float) $product->discount > 0)
+                            <span class="ars-es-save">Спестявате
+                                {{ number_format((float) $originalPrice - (float) $finalPrice, 2, '.', '') }} €</span>
+                        @endif
+                    </div>
+                    <p class="ars-summary__text" data-es-single-desc="">
+                        {{ \Illuminate\Support\Str::limit(strip_tags($product->description ?? ''), 220) }}</p>
+                    <ul class="ars-es-summary__keys" data-es-single-keys="">
+                        <li><i class="ars-core-icon ars-icon ars-i-check-thin-8" aria-hidden="true"></i>Наличност:
+                            {{ $product->stock }} бр.</li>
+                        <li><i class="ars-core-icon ars-icon ars-i-check-thin-8" aria-hidden="true"></i>Каталожен
+                            номер: {{ $product->sku }}</li>
+                        <li><i class="ars-core-icon ars-icon ars-i-check-thin-8" aria-hidden="true"></i>Категория:
+                            {{ $product->categories->pluck('name')->join(', ') }}</li>
+                    </ul>
+                    <fieldset class="ars-option" data-ar-option="" data-es-single-colors="">
+                        <legend>
+                            <span>
+                                Вариант:
+                                <strong data-ar-option-value="">{{ $product->name }}</strong>
+                            </span>
+                        </legend>
+                        <div class="ars-swatch-set">
+                            @foreach ($product->variantParent as $parent)
+                                <a class="ars-swatch ars-es-swatch" href="{{ route('shop.show', $parent->slug) }}"
+                                    title="{{ $parent->name }}">{{ $parent->name }}</a>
+                            @endforeach
+                            <span class="ars-swatch ars-es-swatch" aria-current="page">{{ $product->name }}</span>
+                            @foreach ($product->variants as $variant)
+                                <a class="ars-swatch ars-es-swatch" href="{{ route('shop.show', $variant->slug) }}"
+                                    title="{{ $variant->name }}">{{ $variant->name }}</a>
+                            @endforeach
                         </div>
-
-
-                        <!-- Add to Cart -->
-                        <form action="{{ route('product.cart.add', $product) }}" method="POST" id="addToCartForm">
-                            @csrf
-
-                            <div class="mb-3 yukon-quantity-field" id="productQuantitySection">
-
-                                <label for="quantity" class="form-label fw-bold">
-                                    Въведете желаното от вас количество
-                                </label>
-
-                                <input type="text" id="quantity" name="quantity" class="form-control"
-                                    inputmode="numeric" pattern="[0-9]+" maxlength="10"
-                                    data-stock="{{ $product->stock }}" value="{{ old('quantity', 1) }}" required
-                                    @if ($product->stock < 1) disabled @endif>
-
-                                <small id="priceError" class="text-danger"></small>
-
-                                <small class="text-muted">
-                                    Наличност: {{ $product->stock }} бр.
-                                </small>
-
-                                @error('quantity')
-                                    <p class="text-danger mt-2">
-                                        {{ $message }}
-                                    </p>
-                                @enderror
-
+                    </fieldset>
+                    <form action="{{ route('product.cart.add', $product) }}" method="POST">
+                        @csrf
+                        <div class="ars-buy ars-es-buy">
+                            <div class="ars-qty" data-ar-qty>
+                                <button type="button" data-ar-qty-step="-1" aria-label="Намали количеството">
+                                    <i class="ars-core-icon ars-icon ars-i-minus" aria-hidden="true"></i>
+                                </button>
+                                <input type="number" name="quantity" value="{{ old('quantity', 1) }}"
+                                    min="1" max="{{ $product->stock }}" aria-label="Количество" required>
+                                <button type="button" data-ar-qty-step="1" aria-label="Увеличи количеството">
+                                    <i class="ars-core-icon ars-icon ars-i-plus" aria-hidden="true"></i>
+                                </button>
                             </div>
-
-
-                            <!-- Calculated Price -->
-                            <div class="yukon-order-summary my-4">
-
-                                <div class="d-flex justify-content-between mb-3">
-                                    <span>Избрано количество:</span>
-                                    <strong id="calculatedQuantity">—</strong>
-                                </div>
-
-                                <div class="d-flex justify-content-between mb-3">
-                                    <span>Единична цена:</span>
-                                    <strong id="unitPrice">—</strong>
-                                </div>
-
-                                <hr>
-
-                                <div class="d-flex justify-content-between align-items-center">
-
-                                    <strong>Обща цена:</strong>
-
-                                    <h3 class="mb-0" id="totalPrice">
-                                        —
-                                    </h3>
-
-                                </div>
-
-                            </div>
-
-
-                            <!-- Validation Message -->
-                            <p id="priceError" class="text-danger mb-3"></p>
-
-
-                            <button type="submit" class="btn yukon-cart-button" id="addToCartButton" disabled>
-                                <i class="fa-solid fa-cart-shopping me-2"></i>
+                            <button type="submit" class="ars-btn ars-es-btn-accent"
+                                @if ((int) $product->stock < 1) disabled @endif>
+                                <span class="ars-es-ico ars-es-ico--cart" aria-hidden="true"></span>
                                 Добави в количката
                             </button>
-
-                        </form>
-
-
-                        <!-- Product Metadata -->
-                        <div class="product-meta yukon-product-meta mt-4">
-
-                            <p class="sku">
-                                <strong>Каталожен номер:</strong>
-                                {{ $product->sku }}
-                            </p>
-
-                            @if ($product->categories->isNotEmpty())
-                                <p class="sku">
-                                    <strong>Категории:</strong>
-                                    {{ $product->categories->pluck('name')->join(', ') }}
-                                </p>
-                            @endif
-
-                            <p class="sku">
-
-                                <strong>Наличност:</strong>
-
-                                @if ((int) $product->stock > 0)
-                                    <span class="text-success">
-                                        В наличност
-                                    </span>
-                                @else
-                                    <span class="text-danger">
-                                        Изчерпан
-                                    </span>
-                                @endif
-
-                            </p>
-
+                            <button type="submit" class="ars-btn ars-es-btn-outline" name="buy_now" value="1"
+                                @if ((int) $product->stock < 1) disabled @endif>Купи сега</button>
                         </div>
-
-                        <hr>
-
-                        <div class="d-flex align-items-center justify-content-center flex-column">
-                            <h4 class="text-center mt-4">
-                                Имате нужда от кутии със специфични размери?
-                            </h4>
-
-                            <button type="button" class="btn yukon-cart-button" id="customOfferButton">
-                                Направете запитване
-                            </button>
-                        </div>
-
-
-
-                        <!-- Product Variants -->
-                        @if ($product->variants->isNotEmpty() || $product->variantParent->isNotEmpty())
-
-                            <div class="mt-4">
-
-                                <h4 class="mb-3">
-                                    Варианти на продукта
-                                </h4>
-
-                                <div class="d-flex flex-wrap gap-3">
-
-                                    @foreach ($product->variantParent as $parent)
-                                        <a href="{{ route('shop.show', $parent->slug) }}"
-                                            class="product-variant-card">
-
-                                            <img src="{{ asset('assets/images/products/' . $parent->main_image) }}"
-                                                alt="{{ $parent->name }}">
-
-                                            <span>Основен</span>
-
-                                        </a>
-                                    @endforeach
-
-
-                                    <a href="{{ route('shop.show', $product->slug) }}"
-                                        class="product-variant-card active">
-
-                                        <img src="{{ asset('assets/images/products/' . $product->main_image) }}"
-                                            alt="{{ $product->name }}">
-
-                                        <span>{{ $product->name }}</span>
-
-                                    </a>
-
-
-                                    @foreach ($product->variants as $variant)
-                                        <a href="{{ route('shop.show', $variant->slug) }}"
-                                            class="product-variant-card">
-
-                                            <img src="{{ asset('assets/images/products/' . $variant->main_image) }}"
-                                                alt="{{ $variant->name }}">
-
-                                            <span>{{ $variant->name }}</span>
-
-                                        </a>
-                                    @endforeach
-
-                                </div>
-
-                            </div>
-
-                        @endif
-
+                        @error('quantity')
+                            <p role="alert">{{ $message }}</p>
+                        @enderror
+                    </form>
+                    <div class="ars-es-summary__tools">
+                        <button type="button" class="ars-es-tool ars-es-tool--text"
+                            data-es-wish="{{ $product->id }}" aria-pressed="false" aria-label="Добави в любими">
+                            <span class="ars-es-ico ars-es-ico--heart" aria-hidden="true"></span>
+                            <span>Добави в любими</span>
+                        </button>
+                        <button type="button" class="ars-es-tool ars-es-tool--text"
+                            data-es-compare="{{ $product->id }}" aria-pressed="false"
+                            aria-label="Сравни с друг продукт">
+                            <span class="ars-es-ico ars-es-ico--compare" aria-hidden="true"></span>
+                            <span>Сравни</span>
+                        </button>
+                        <button type="button" class="ars-es-tool ars-es-tool--text" data-ar-copy
+                            aria-label="Копирай линк">
+                            <i class="ars-core-icon ars-icon ars-i-share-bold" aria-hidden="true"></i>
+                            <span>Сподели</span>
+                        </button>
                     </div>
-
+                    <ul class="ars-es-benefits ars-es-benefits--mini">
+                        <li class="ars-es-benefit">
+                            <span class="ars-es-benefit__ico"><span class="ars-es-ico ars-es-ico--shipping"
+                                    aria-hidden="true"></span></span>
+                            <span>
+                                <strong>Доставка</strong>
+                                <small>До адрес или офис</small>
+                            </span>
+                        </li>
+                        <li class="ars-es-benefit">
+                            <span class="ars-es-benefit__ico"><span class="ars-es-ico ars-es-ico--return"
+                                    aria-hidden="true"></span></span>
+                            <span>
+                                <strong>Връщане</strong>
+                                <small>Съгласно условията</small>
+                            </span>
+                        </li>
+                        <li class="ars-es-benefit">
+                            <span class="ars-es-benefit__ico"><span class="ars-es-ico ars-es-ico--payment"
+                                    aria-hidden="true"></span></span>
+                            <span>
+                                <strong>Сигурно плащане</strong>
+                                <small>Защитена връзка</small>
+                            </span>
+                        </li>
+                        <li class="ars-es-benefit">
+                            <span class="ars-es-benefit__ico"><span class="ars-es-ico ars-es-ico--support"
+                                    aria-hidden="true"></span></span>
+                            <span>
+                                <strong>Съдействие</strong>
+                                <small>Свържете се с нас</small>
+                            </span>
+                        </li>
+                    </ul>
+                    <dl class="ars-es-meta">
+                        <div>
+                            <dt>SKU</dt>
+                            <dd data-es-single-sku="">{{ $product->sku }}</dd>
+                        </div>
+                        <div>
+                            <dt>Категория</dt>
+                            <dd><span
+                                    data-es-single-catlink="">{{ $product->categories->pluck('name')->join(', ') }}</span>
+                            </dd>
+                        </div>
+                        <div>
+                            <dt>Информация</dt>
+                            <dd>Свържете се с нас за подробности</dd>
+                        </div>
+                    </dl>
                 </div>
-
             </div>
         </div>
     </section>
 
-
-    <!-- Mobile-only sticky shortcut to the quantity selector -->
-    @if ((int) $product->stock > 0 && $priceTiers->isNotEmpty())
-        <div class="yukon-mobile-cart-bar" id="mobileCartBar" aria-hidden="true">
-            <button type="button" class="yukon-mobile-cart-button" id="mobileCartScrollButton">
-                <i class="fa-solid fa-cart-shopping me-2" aria-hidden="true"></i>
-                Добави в количката
-                <i class="fa-solid fa-arrow-down ms-2" aria-hidden="true"></i>
-            </button>
-        </div>
-    @endif
-
-    <!-- Similar Products -->
-    @include('Frontend.shop.partials.similar-products', [
-        'similarProducts' => $similarProducts,
-    ])
-
-    <hr>
-
-    <!-- Last Viewed Products -->
-    @include('Frontend.shop.partials.last-viewed-products')
-
-
-    <!-- Cart Success Modal -->
-    @if (session('success'))
-        <div class="modal fade cart-feedback-modal" id="cartSuccessModal" tabindex="-1" aria-hidden="true">
-
-            <div class="modal-dialog modal-dialog-centered">
-
-                <div class="modal-content position-relative">
-
-                    <button type="button" class="btn-close cart-feedback-modal__close" data-bs-dismiss="modal"
-                        aria-label="Затвори"></button>
-
-                    <div class="modal-body text-center p-5">
-
-                        <div class="cart-feedback-modal__icon cart-feedback-modal__icon--success">
-                            <i class="fas fa-check"></i>
-                        </div>
-
-                        <h4>Продуктът е добавен</h4>
-
-                        <p class="mb-0">
-                            {{ session('success') }}
-                        </p>
-
-                        <div class="cart-feedback-modal__actions">
-
-                            <a href="{{ route('checkout') }}" class="btn ">
-                                Към поръчка
-                            </a>
-
-                            <a href="{{ route('cart') }}" class="btn">
-                                Към количката
-                            </a>
-
-                        </div>
-
-                    </div>
-
+    <!-- component: electronics/product-tabs (main.js tabs) -->
+    <section class="ars-es-section ars-es-section--tight" aria-label="Информация за продукта">
+        <div class="ars-container">
+            <div class="ars-es-ptabs">
+                <div class="ars-tabs__list ars-es-ptabs__list" role="tablist" aria-label="Информация за продукта">
+                    <button class="ars-tabs__tab" role="tab" id="ars-tab-desc" aria-selected="true"
+                        aria-controls="ars-tab-desc-panel">
+                        Описание
+                    </button>
+                    <button class="ars-tabs__tab" role="tab" id="ars-tab-specs" aria-selected="false"
+                        aria-controls="ars-tab-specs-panel" tabindex="-1">
+                        Характеристики
+                    </button>
+                    <button class="ars-tabs__tab" role="tab" id="ars-tab-отзива" aria-selected="false"
+                        aria-controls="ars-tab-отзива-panel" tabindex="-1">
+                        Отзиви (примерен изглед)
+                        <sup data-es-single-отзива="">214</sup>
+                    </button>
                 </div>
-
+                <div class="ars-tabs__panel ars-es-ptabs__panel" role="tabpanel" id="ars-tab-desc-panel"
+                    aria-labelledby="ars-tab-desc" tabindex="0">
+                    <div class="ars-es-desc">
+                        <div class="ars-prose ars-es-prose">
+                            <h2 data-es-single-name="">{{ $product->name }}</h2>
+                            <p data-es-single-desc="">
+                                {{ \Illuminate\Support\Str::limit(strip_tags($product->description ?? ''), 220) }}</p>
+                            <p>
+                                За повече информация относно продукта и условията за доставка се свържете с нас.
+                            </p>
+                            <ul>
+                                <li>Свържете се с нас за подробности and lifetime tech support</li>
+                                <li>Проверка на наличността преди изпращане</li>
+                                <li>Подробности за продукта при запитване</li>
+                            </ul>
+                        </div>
+                        <ul class="ars-es-hls">
+                            <li class="ars-es-hl"><span class="ars-es-hl__ico"><i
+                                        class="ars-core-icon ars-icon ars-i-cpu-alt"
+                                        aria-hidden="true"></i></span><strong>Продукт</strong><small>{{ $product->name }}</small>
+                            </li>
+                            <li class="ars-es-hl"><span class="ars-es-hl__ico"><i
+                                        class="ars-core-icon ars-icon ars-i-battery-alt"
+                                        aria-hidden="true"></i></span><strong>Категории</strong><small>{{ $product->categories->pluck('name')->join(', ') }}</small>
+                            </li>
+                            <li class="ars-es-hl"><span class="ars-es-hl__ico"><i
+                                        class="ars-core-icon ars-icon ars-i-bolt"
+                                        aria-hidden="true"></i></span><strong>Наличност</strong><small>{{ $product->stock }}
+                                    бр.</small></li>
+                            <li class="ars-es-hl"><span class="ars-es-hl__ico"><i
+                                        class="ars-core-icon ars-icon ars-i-shield"
+                                        aria-hidden="true"></i></span><strong>Цена</strong><small>{{ $finalPrice }}
+                                    €</small></li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="ars-tabs__panel ars-es-ptabs__panel" role="tabpanel" id="ars-tab-specs-panel"
+                    aria-labelledby="ars-tab-specs" tabindex="0" hidden>
+                    <div class="ars-table-wrap">
+                        <table class="ars-spec ars-es-spec">
+                            <caption class="ars-visually-hidden">Технически характеристики</caption>
+                            <tbody data-es-single-specs="">
+                                <tr>
+                                    <th scope="row">Продукт</th>
+                                    <td>{{ $product->name }}</td>
+                                </tr>
+                                <tr>
+                                    <th scope="row">Категории</th>
+                                    <td>{{ $product->categories->pluck('name')->join(', ') }}</td>
+                                </tr>
+                                <tr>
+                                    <th scope="row">Наличност</th>
+                                    <td>{{ $product->stock }} бр.</td>
+                                </tr>
+                                <tr>
+                                    <th scope="row">Цена</th>
+                                    <td>{{ $finalPrice }} €</td>
+                                </tr>
+                                <tr>
+                                    <th scope="row">Каталожен номер</th>
+                                    <td>{{ $product->sku }}</td>
+                                </tr>
+                                <tr>
+                                    <th scope="row">Отстъпка</th>
+                                    <td>{{ $product->discount ?? 0 }}%</td>
+                                </tr>
+                                <tr>
+                                    <th scope="row">Информация</th>
+                                    <td>При запитване</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                <div class="ars-tabs__panel ars-es-ptabs__panel" role="tabpanel" id="ars-tab-отзива-panel"
+                    aria-labelledby="ars-tab-отзива" tabindex="0" hidden>
+                    <div class="ars-отзива">
+                        <div class="ars-отзива__score">
+                            <strong data-es-single-rating="">0.0</strong>
+                            <span class="ars-stars ars-stars--lg " aria-hidden="true"></span>
+                            <p>
+                                На база
+                                <span data-es-single-отзива="">0</span>
+                                отзива
+                            </p>
+                            <ul class="ars-bars">
+                                <li>
+                                    <span>5 ★</span>
+                                    <i class="ars-u-w-82"></i>
+                                    <span>82%</span>
+                                </li>
+                                <li>
+                                    <span>4 ★</span>
+                                    <i class="ars-u-w-12"></i>
+                                    <span>12%</span>
+                                </li>
+                                <li>
+                                    <span>3 ★</span>
+                                    <i class="ars-u-w-4"></i>
+                                    <span>4%</span>
+                                </li>
+                                <li>
+                                    <span>2 ★</span>
+                                    <i class="ars-u-w-1"></i>
+                                    <span>1%</span>
+                                </li>
+                                <li>
+                                    <span>1 ★</span>
+                                    <i class="ars-u-w-1"></i>
+                                    <span>1%</span>
+                                </li>
+                            </ul>
+                        </div>
+                        <div>
+                            <article class="ars-review ars-es-rev">
+                                <div class="ars-review__head">
+                                    <span class="ars-es-avatar" aria-hidden="true">—</span>
+                                    <div>
+                                        <strong>Пример</strong>
+                                        <small>—</small>
+                                    </div>
+                                    <span class="ars-stars " role="img" aria-label="Няма реални оценки"></span>
+                                </div>
+                                <h3 class="ars-h4">Очакваме първите отзиви</h3>
+                                <p>Все още няма публикувани отзиви за този продукт.</p>
+                                <span class="ars-review__verified">
+                                    <i class="ars-core-icon ars-icon ars-i-check-circle-alt-4" aria-hidden="true"></i>
+                                    Примерен отзив
+                                </span>
+                            </article>
+                            <article class="ars-review ars-es-rev">
+                                <div class="ars-review__head">
+                                    <span class="ars-es-avatar" aria-hidden="true">—</span>
+                                    <div>
+                                        <strong>Пример</strong>
+                                        <small>—</small>
+                                    </div>
+                                    <span class="ars-stars " role="img" aria-label="Няма реални оценки"></span>
+                                </div>
+                                <h4>Вашето мнение е важно</h4>
+                                <p>Споделете впечатленията си след покупка.</p>
+                                <span class="ars-review__verified">
+                                    <i class="ars-core-icon ars-icon ars-i-check-circle-alt-4" aria-hidden="true"></i>
+                                    Примерен отзив
+                                </span>
+                            </article>
+                            <article class="ars-review ars-es-rev">
+                                <div class="ars-review__head">
+                                    <span class="ars-es-avatar" aria-hidden="true">—</span>
+                                    <div>
+                                        <strong>Пример</strong>
+                                        <small>—</small>
+                                    </div>
+                                    <span class="ars-stars " role="img" aria-label="Няма реални оценки"></span>
+                                </div>
+                                <h4>Помогнете на другите клиенти</h4>
+                                <p>
+                                    Took a few days to loosen up but now very comfortable. Наличност easily lasts a week
+                                    of commutes.
+                                </p>
+                                <span class="ars-review__verified">
+                                    <i class="ars-core-icon ars-icon ars-i-check-circle-alt-4" aria-hidden="true"></i>
+                                    Примерен отзив
+                                </span>
+                            </article>
+                        </div>
+                    </div>
+                </div>
             </div>
         </div>
-        <script>
-            document.addEventListener('DOMContentLoaded', function() {
-                const modal = new bootstrap.Modal(
-                    document.getElementById('cartSuccessModal')
-                );
+    </section>
 
-                modal.show();
-            });
-        </script>
-    @endif
-
-    <div class="modal fade custom-offer-modal-wrapper" id="customOfferModal" tabindex="-1"
-        aria-labelledby="customOfferModalLabel" aria-hidden="true">
-
-        <div class="modal-dialog modal-dialog-centered modal-xl">
-            <div class="modal-content custom-offer-modal">
-
-                <!-- Header -->
-                <div class="modal-header border-0 px-4 pt-4 pb-2">
-                    <div>
-                        <h4 class="modal-title fw-bold" id="customOfferModalLabel">
-                            Запитване за кашони по размер
-                        </h4>
-
-                        <p class="text-muted mb-0 mt-2 small">
-                            Попълнете желаните размери и вашите данни.
-                            Ще се свържем с вас с индивидуална оферта.
-                        </p>
-                    </div>
-
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Затвори"></button>
+    <section class="ars-es-section ars-es-section--tight" aria-label="Предложение">
+        <div class="ars-container">
+            <article class="ars-es-promocard ars-es-promocard--wide ars-es-promocard--accent ars-es-promocard--flush">
+                <div class="ars-es-promocard__copy">
+                    <span class="ars-es-promocard__tag">Нашите предложения</span>
+                    <h2 class="ars-es-promocard__title">Открийте още продукти</h2>
+                    <p class="ars-es-promocard__text">Разгледайте каталога с продукти и изберете подходящото за вас.
+                    </p>
+                    <a class="ars-btn ars-es-btn-accent ars-es-promocard__btn" href="{{ route('shop.index') }}">Към
+                        магазина <i class="ars-core-icon ars-icon--arrow ars-icon ars-i-arrow"
+                            aria-hidden="true"></i><span class="ars-visually-hidden"> продукти</span></a>
                 </div>
-
-                <!-- Form -->
-                <form id="customOfferForm" action="{{ route('offers.store') }}" method="POST">
-                    @csrf
-
-                    <div class="modal-body px-4 py-3">
-
-                        <div class="row g-4 align-items-start">
-
-                            <!-- Dimensions -->
-                            <div class="col-lg-5">
-
-                                <h5 class="fw-bold mb-3">
-                                    Размери на кашона
-                                </h5>
-
-                                <div class="row g-3">
-
-                                    <div class="col-12">
-                                        <label class="checkout__label" for="customLength">
-                                            Дължина (L) в мм
-                                            <span class="checkout__">*</span>
-                                        </label>
-
-                                        <input type="number" class="checkout__input" id="customLength"
-                                            name="length" value="600" min="1" step="1">
-                                    </div>
-
-                                    <div class="col-12">
-                                        <label class="checkout__label" for="customWidth">
-                                            Ширина (W) в мм
-                                            <span class="checkout__">*</span>
-                                        </label>
-
-                                        <input type="number" class="checkout__input" id="customWidth"
-                                            name="width" value="400" min="1" step="1">
-                                    </div>
-
-                                    <div class="col-12">
-                                        <label class="checkout__label" for="customHeight">
-                                            Височина (H) в мм
-                                            <span class="checkout__">*</span>
-                                        </label>
-
-                                        <input type="number" class="checkout__input" id="customHeight"
-                                            name="height" value="400" min="1" step="1">
-                                    </div>
-
-                                </div>
-                            </div>
-
-                            <!-- 3D Box Preview -->
-                            <div class="col-lg-7">
-
-
-                                <div class="custom-offer-preview">
-
-                                    <!-- Volume -->
-                                    <div class="custom-offer-volume" style="">
-
-                                        <span style="color:#718096; font-size:12px; font-weight:600;">
-                                            Изчислен обем
-                                        </span>
-
-                                        <strong id="customBoxVolume" style="color:#2d3748; font-size:17px;">
-                                            96.0 литра
-                                        </strong>
-                                    </div>
-
-                                    <!-- Box -->
-                                    <div class="box-wrapper">
-
-                                        <svg id="customBoxSvg" viewBox="90 -45 540 440" width="100%"
-                                            height="100%" preserveAspectRatio="xMidYMid meet"
-                                            style="display:block; width:100%; height:100%;"
-                                            xmlns="http://www.w3.org/2000/svg">
-
-                                            <defs>
-                                                <pattern id="kraftPattern" width="4" height="4"
-                                                    patternUnits="userSpaceOnUse">
-                                                    <rect width="4" height="4" fill="#dca876" />
-                                                    <line x1="0" y1="0" x2="0"
-                                                        y2="4" stroke="#d39e6b" stroke-width="1" />
-                                                </pattern>
-
-                                                <pattern id="kraftSidePattern" width="4" height="4"
-                                                    patternUnits="userSpaceOnUse">
-                                                    <rect width="4" height="4" fill="#b98553" />
-                                                    <line x1="0" y1="0" x2="0"
-                                                        y2="4" stroke="#ab7745" stroke-width="1" />
-                                                </pattern>
-
-                                                <pattern id="kraftTopPattern" width="4" height="4"
-                                                    patternUnits="userSpaceOnUse">
-                                                    <rect width="4" height="4" fill="#e9ba8c" />
-                                                    <line x1="0" y1="0" x2="4"
-                                                        y2="0" stroke="#dfb082" stroke-width="1" />
-                                                </pattern>
-
-                                                <linearGradient id="frontShade" x1="0" y1="0"
-                                                    x2="1" y2="0">
-                                                    <stop offset="0%" stop-color="rgba(0,0,0,0.15)" />
-                                                    <stop offset="20%" stop-color="rgba(0,0,0,0)" />
-                                                    <stop offset="100%" stop-color="rgba(0,0,0,0.05)" />
-                                                </linearGradient>
-
-                                                <linearGradient id="sideShade" x1="0" y1="0"
-                                                    x2="1" y2="0">
-                                                    <stop offset="0%" stop-color="rgba(0,0,0,0.2)" />
-                                                    <stop offset="100%" stop-color="rgba(0,0,0,0)" />
-                                                </linearGradient>
-
-                                                <linearGradient id="topShade" x1="0" y1="1"
-                                                    x2="0" y2="0">
-                                                    <stop offset="0%" stop-color="rgba(0,0,0,0.12)" />
-                                                    <stop offset="100%" stop-color="rgba(255,255,255,0.15)" />
-                                                </linearGradient>
-
-                                                <marker id="customBoxArrow" viewBox="0 0 10 10" refX="5"
-                                                    refY="5" markerWidth="6" markerHeight="6"
-                                                    orient="auto-start-reverse">
-                                                    <path d="M 0 1 L 10 5 L 0 9 Z" fill="#2D3748" />
-                                                </marker>
-                                            </defs>
-
-                                            <!-- Shadow -->
-                                            <path d="M 330 355 L 120 235 L 330 115 L 540 235 Z" fill="rgba(0,0,0,0.08)"
-                                                filter="blur(6px)" />
-
-                                            <path d="M 330 350 L 130 235 L 330 120 L 530 235 Z" fill="rgba(0,0,0,0.12)"
-                                                filter="blur(2px)" />
-
-                                            <!-- Front -->
-                                            <path d="M 330 340 L 140 230 L 140 90 L 330 200 Z"
-                                                fill="url(#kraftPattern)" stroke="#5c3b17" stroke-width="1.2" />
-
-                                            <path d="M 330 340 L 140 230 L 140 90 L 330 200 Z"
-                                                fill="url(#frontShade)" />
-
-                                            <!-- Side -->
-                                            <path d="M 330 340 L 520 230 L 520 90 L 330 200 Z"
-                                                fill="url(#kraftSidePattern)" stroke="#4d2f10" stroke-width="1.2" />
-
-                                            <path d="M 330 340 L 520 230 L 520 90 L 330 200 Z"
-                                                fill="url(#sideShade)" />
-
-                                            <!-- Top -->
-                                            <path d="M 330 200 L 140 90 L 330 -20 L 520 90 Z"
-                                                fill="url(#kraftTopPattern)" stroke="#5c3b17" stroke-width="1.2" />
-
-                                            <path d="M 330 200 L 140 90 L 330 -20 L 520 90 Z" fill="url(#topShade)" />
-
-                                            <!-- Cardboard fold -->
-                                            <line x1="235" y1="145" x2="425" y2="35"
-                                                stroke="#4d2f10" stroke-width="2" opacity="0.85" />
-
-                                            <line x1="235" y1="145" x2="425" y2="35"
-                                                stroke="#ffebc2" stroke-width="0.8" opacity="0.4" />
-
-                                            <!-- Dimension arrows -->
-                                            <line x1="320" y1="358" x2="130" y2="248"
-                                                stroke="#2D3748" stroke-width="2" marker-start="url(#customBoxArrow)"
-                                                marker-end="url(#customBoxArrow)" />
-
-                                            <line x1="340" y1="358" x2="530" y2="248"
-                                                stroke="#2D3748" stroke-width="2" marker-start="url(#customBoxArrow)"
-                                                marker-end="url(#customBoxArrow)" />
-
-                                            <line x1="545" y1="230" x2="545" y2="90"
-                                                stroke="#2D3748" stroke-width="2" marker-start="url(#customBoxArrow)"
-                                                marker-end="url(#customBoxArrow)" />
-
-                                            <!-- Dynamic dimensions -->
-                                            <text id="customTxtL" x="210" y="323" font-family="'Segoe UI', Arial"
-                                                font-size="15" font-weight="bold" fill="#2D3748"
-                                                transform="rotate(30, 210, 323)">
-                                                600 мм
-                                            </text>
-
-                                            <text id="customTxtW" x="445" y="323" font-family="'Segoe UI', Arial"
-                                                font-size="15" font-weight="bold" fill="#2D3748"
-                                                transform="rotate(-30, 445, 323)">
-                                                400 мм
-                                            </text>
-
-                                            <text id="customTxtH" x="560" y="165" font-family="'Segoe UI', Arial"
-                                                font-size="15" font-weight="bold" fill="#2D3748">
-                                                400 мм
-                                            </text>
-
-                                        </svg>
-                                    </div>
-                                </div>
-
-                            </div>
-                        </div>
-
-                        <hr class="my-4">
-
-                        <!-- Contact information -->
-                        <h5 class="fw-bold mb-3">
-                            Данни за контакт
-                        </h5>
-
-                        <div class="row g-3">
-
-                            <div class="col-md-6">
-                                <label class="checkout__label" for="customName">
-                                    Име
-                                    <span class="checkout__">*</span>
-                                </label>
-
-                                <input type="text" class="checkout__input" id="customName" name="name"
-                                    placeholder="Вашето име" maxlength="255" autocomplete="name">
-                            </div>
-
-                            <div class="col-md-6">
-                                <label class="checkout__label" for="customPhone">
-                                    Телефон
-                                    <span class="checkout__">*</span>
-                                </label>
-
-                                <input type="tel" class="checkout__input" id="customPhone" name="phone"
-                                    placeholder="+359 888 123 456" maxlength="30" autocomplete="tel">
-                            </div>
-
-                        </div>
-
-                        <div id="customOfferMessage" class="mt-3 d-none" role="alert" aria-live="polite"></div>
-
-                    </div>
-
-                    <!-- Footer -->
-                    <div class="modal-footer custom-offer-footer border-0 px-4 pb-4 pt-2">
-
-                        <button type="button" class="btn btn-light px-4" data-bs-dismiss="modal">
-                            Затвори
-                        </button>
-
-                        <button type="submit" class="btn yukon-cart-button" id="customOfferSubmit">
-                            Изпрати запитване
-                        </button>
-
-                    </div>
-
-                </form>
-            </div>
+                <div class="ars-es-promocard__media">
+                    <img src="{{ asset('assets/images/products/' . $product->main_image) }}"
+                        alt="{{ $product->name }}" width="1200" height="900" loading="lazy" decoding="async">
+                </div>
+            </article>
         </div>
-    </div>
+    </section>
 
+    <!-- component: electronics/related-products -->
+    <section class="ars-es-section" aria-labelledby="ars-related-title">
+        <div class="ars-container">
+            <div class="ars-es-head">
+                <div>
+                    <span class="ars-es-eyebrow">Още предложения</span>
+                    <h2 class="ars-es-title" id="ars-related-title">Подобни продукти</h2>
+                </div>
+                <a class="ars-es-link" href="{{ route('shop.index') }}">
+                    Виж всички
+                    <i class="ars-core-icon ars-icon ars-i-arrow" aria-hidden="true"></i>
+                </a>
+            </div>
 
+            <div class="ars-es-grid ars-es-grid--4" data-ar-reveal-group="4">
 
+                @foreach ($similarProducts as $similarProduct)
+                    <article class="ars-product ars-es-card" data-es-product="{{ $similarProduct->id }}"
+                        data-url="{{ route('shop.show', $similarProduct->slug) }}"
+                        data-cat="{{ $similarProduct->categories->first()?->slug }}"
+                        data-price="{{ $similarProduct->price }}" data-order="{{ $loop->iteration }}">
 
-    <script>
-        $(document).ready(function() {
-            let initialQuantity = $('#quantity').val();
-            $('#quantity').val(initialQuantity.replace(/[^0-9]/g, ''));
+                        <div class="ars-es-card__media">
 
-            calculatePrice();
-            initializeMobileCartBar();
-            initializeCustomOfferModal();
+                            <a class="ars-es-card__thumb" href="{{ route('shop.show', $similarProduct->slug) }}"
+                                tabindex="-1" aria-hidden="true">
 
-            $('#quantity').on('input', function() {
-                let quantity = $(this).val();
+                                <img src="{{ asset('assets/images/products/' . $similarProduct->main_image) }}"
+                                    sizes="(max-width: 575px) 50vw, (max-width: 1199px) 33vw, 260px"
+                                    alt="{{ $similarProduct->name }}" width="600" height="450" loading="lazy"
+                                    decoding="async">
+                            </a>
 
-                quantity = quantity.replace(/[^0-9]/g, '');
+                            @if ((float) ($similarProduct->discount ?? 0) > 0)
+                                <div class="ars-es-card__badges">
+                                    <span class="ars-es-badge ars-es-badge--sale">
+                                        -{{ (float) $similarProduct->discount }}%
+                                    </span>
+                                </div>
+                            @endif
 
-                $(this).val(quantity);
+                            <div class="ars-es-card__tools">
 
-                calculatePrice();
-            });
-        });
+                                <button type="button" class="ars-es-tool" data-es-wish="{{ $similarProduct->id }}"
+                                    aria-pressed="false" aria-label="Добави {{ $similarProduct->name }} в любими">
 
-        function calculatePrice() {
-            let quantityInput = $('#quantity').val();
-            let stock = Number($('#quantity').attr('data-stock'));
+                                    <span class="ars-es-ico ars-es-ico--heart" aria-hidden="true"></span>
+                                </button>
 
-            $('#addToCartButton').prop('disabled', true);
-            $('#priceError').text('');
+                                <button type="button" class="ars-es-tool"
+                                    data-es-compare="{{ $similarProduct->id }}" aria-pressed="false"
+                                    aria-label="Сравни {{ $similarProduct->name }}">
 
-            if (quantityInput === '') {
-                $('#priceError').text('Моля, въведете количество.');
-                return;
-            }
+                                    <span class="ars-es-ico ars-es-ico--compare" aria-hidden="true"></span>
+                                </button>
 
-            let quantity = Number(quantityInput);
+                                <a class="ars-es-tool" href="{{ route('shop.show', $similarProduct->slug) }}"
+                                    aria-label="Виж {{ $similarProduct->name }}">
 
-            if (!Number.isSafeInteger(quantity) || quantity < 1) {
-                $('#priceError').text('Моля, въведете валидно количество.');
-                return;
-            }
+                                    <i class="ars-core-icon ars-icon ars-i-eye" aria-hidden="true"></i>
+                                </a>
 
-            if (quantity > stock) {
-                $('#priceError').text('Няма повече количество от това, което сте поискали.');
-                return;
-            }
+                            </div>
 
-            let unitPrice = null;
-            let originalPrice = null;
-            let highestMin = -1;
+                        </div>
 
-            $('#productPriceTiers tr').each(function() {
-                let min = Number($(this).attr('data-min'));
+                        <div class="ars-es-card__body">
 
-                if (quantity >= min && min > highestMin) {
-                    highestMin = min;
-                    unitPrice = Number($(this).attr('data-price'));
-                    originalPrice = Number($(this).attr('data-original-price'));
-                }
-            });
+                            <span class="ars-es-card__cat">
+                                {{ $similarProduct->categories->first()?->name }}
+                            </span>
 
-            if (unitPrice === null || !Number.isFinite(unitPrice)) {
-                $('#priceError').text('Няма определена цена за това количество.');
-                return;
-            }
+                            <h3 class="ars-es-card__title">
+                                <a href="{{ route('shop.show', $similarProduct->slug) }}">
+                                    {{ $similarProduct->name }}
+                                </a>
+                            </h3>
 
-            let totalPrice = unitPrice * quantity;
+                            <span class="ars-rating ars-es-rating">
+                                <span class="ars-stars" role="img" aria-label="Няма оценки"></span>
+                                <span class="ars-es-rating__count">(0)</span>
+                            </span>
 
-            $('#productUnitPrice').text(unitPrice.toFixed(2) + ' €');
-            $('#unitPrice').text(unitPrice.toFixed(2) + ' €');
-            $('#totalPrice').text(totalPrice.toFixed(2) + ' €');
-            $('#calculatedQuantity').text(quantity + ' бр.');
+                            <div class="ars-es-card__foot">
 
-            if (originalPrice > unitPrice) {
-                $('#productOriginalPrice').text(originalPrice.toFixed(2) + ' €');
-                $('#productDiscountInfo').removeClass('d-none');
-            } else {
-                $('#productDiscountInfo').addClass('d-none');
-            }
+                                <span class="ars-price ars-es-price">
 
-            $('#addToCartButton').prop('disabled', false);
-        }
+                                    <ins>
+                                        <span class="ars-visually-hidden">Цена</span>
 
-        function initializeMobileCartBar() {
-            const $bar = $('#mobileCartBar');
-            const $quantity = $('#quantity');
+                                        {{ number_format((float) $similarProduct->price * (1 - (float) ($similarProduct->discount ?? 0) / 100), 2, '.', '') }}
+                                        €
+                                    </ins>
 
-            if (!$bar.length || !$quantity.length) {
-                return;
-            }
+                                    @if ((float) ($similarProduct->discount ?? 0) > 0)
+                                        <del>
+                                            <span class="ars-visually-hidden">Редовна цена</span>
 
-            const bar = $bar[0];
-            const quantity = $quantity[0];
-            const mobileQuery = window.matchMedia('(max-width: 767.98px)');
+                                            {{ number_format((float) $similarProduct->price, 2, '.', '') }} €
+                                        </del>
+                                    @endif
 
-            function updateMobileCartBar() {
-                if (!mobileQuery.matches) {
-                    $bar.removeClass('is-visible').attr('aria-hidden', 'true');
-                    return;
-                }
+                                </span>
 
-                const rect = quantity.getBoundingClientRect();
-                const quantityVisible = rect.bottom > 0 && rect.top < window.innerHeight;
+                                <form action="{{ route('product.cart.add', $similarProduct) }}" method="POST">
+                                    @csrf
 
-                $bar.toggleClass('is-visible', !quantityVisible);
-                $bar.attr('aria-hidden', quantityVisible ? 'true' : 'false');
-            }
+                                    <input type="hidden" name="quantity" value="1">
 
-            $('#mobileCartScrollButton').on('click', function() {
-                document.getElementById('productQuantitySection').scrollIntoView({
-                    behavior: 'smooth',
-                    block: 'center'
-                });
-            });
+                                    <button type="submit" class="ars-es-add"
+                                        aria-label="Добави {{ $similarProduct->name }} в количката"
+                                        @if ((int) $similarProduct->stock < 1) disabled @endif>
 
-            $(window).on('scroll resize', updateMobileCartBar);
+                                        <span class="ars-es-ico ars-es-ico--cart" aria-hidden="true"></span>
+                                        <span class="ars-es-add__label">Добави</span>
+                                    </button>
+                                </form>
 
-            updateMobileCartBar();
-        }
+                            </div>
 
-        function initializeCustomOfferModal() {
-            const modalElement = document.getElementById('customOfferModal');
-            const form = document.getElementById('customOfferForm');
+                        </div>
 
-            if (!modalElement || !form) {
-                return;
-            }
+                    </article>
+                @endforeach
 
-            const modal = bootstrap.Modal.getOrCreateInstance(modalElement);
+            </div>
 
-            $('#customOfferButton').on('click', function() {
-                modal.show();
-            });
-
-            // AJAX submission
-
-            $(form).on('submit', function(event) {
-                event.preventDefault();
-
-                const $form = $(this);
-                const $button = $('#customOfferSubmit');
-
-                // Remove previous errors
-                $form.find('.is-invalid').removeClass('is-invalid');
-                $form.find('.invalid-feedback').remove();
-
-                $button.prop('disabled', true).text('Изпращане...');
-
-                $.ajax({
-                    url: $form.attr('action'),
-                    type: 'POST',
-                    data: $form.serialize(),
-                    dataType: 'json',
-                    headers: {
-                        'X-CSRF-TOKEN': $form.find('input[name="_token"]').val(),
-                        'Accept': 'application/json'
-                    },
-
-                    success: function(response) {
-                        $('#customOfferMessage')
-                            .removeClass('d-none alert-danger')
-                            .addClass('alert alert-success')
-                            .text(response.message);
-
-                        form.reset();
-                    },
-
-                    error: function(xhr) {
-                        console.log(xhr.responseJSON.errors);
-                        if (xhr.status === 422) {
-                            const errors = xhr.responseJSON.errors;
-
-                            $.each(errors, function(field, messages) {
-                                const $input = $form.find('[name="' + field + '"]');
-
-                                $input.addClass('is-invalid');
-
-                                $input.after(
-                                    $('<div class="invalid-feedback d-block"></div>')
-                                    .text(messages[0])
-                                );
-                            });
-
-                            // Scroll to the first invalid field in the form
-                            const firstInvalid = $form.find('.is-invalid')[0];
-
-                            if (firstInvalid) {
-                                firstInvalid.scrollIntoView({
-                                    behavior: 'smooth',
-                                    block: 'center'
-                                });
-                            }
-                        }
-                    },
-
-                    complete: function() {
-                        $button.prop('disabled', false).text('Изпрати запитване');
-                    }
-                });
-            });
-
-
-            // Remove validation error when editing an input
-            $(form).on('input', 'input', function() {
-                $(this).removeClass('is-invalid');
-                $(this).next('.invalid-feedback').remove();
-            });
-
-            // Reset modal when closed
-            $(modalElement).on('hidden.bs.modal', function() {
-                form.reset();
-
-                $(form).find('.is-invalid').removeClass('is-invalid');
-                $(form).find('.invalid-feedback').remove();
-
-                $('#customOfferMessage')
-                    .addClass('d-none')
-                    .removeClass('alert alert-success alert-danger')
-                    .text('');
-            });
-        }
-    </script>
-
-
+        </div>
+    </section>
 </x-frontend>

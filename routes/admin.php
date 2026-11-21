@@ -14,15 +14,6 @@ Route::prefix('admin')
     ->middleware(['auth'])
     ->group(function () {
 
-
-        /** All offer routing */
-         Route::prefix('/offers')->group(function () {
-            Route::get('/', [OfferController::class, 'index'])->name('admin.offers.index');
-            Route::get('/{offer}', [OfferController::class, 'show'])->name('admin.offers.show');
-            Route::patch('/{offer}', [OfferController::class, 'update'])->name('admin.offers.update');
-        });
-
-
         /**  Promo codes routing */
         Route::prefix('promo-codes')->group(function () {
             Route::get('/', [AdminPromoCodesController::class, 'index'])->name('admin.promocodes.index');

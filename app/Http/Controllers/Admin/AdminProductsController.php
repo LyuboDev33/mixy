@@ -28,7 +28,7 @@ class AdminProductsController extends Controller
     /** Return all products */
     public function index()
     {
-        $products = Product::with(['categories', 'attributeValues', 'prices'])
+        $products = Product::with(['categories', 'attributeValues'])
             ->latest()
             ->paginate(15);
 
@@ -82,6 +82,7 @@ class AdminProductsController extends Controller
         ]);
     }
 
+
     /**
      * Show the product.
      *
@@ -91,7 +92,6 @@ class AdminProductsController extends Controller
     public function show(string $slug)
     {
         $product = Product::with([
-            'prices',
             'categories',
             'attributeValues',
             'variants',
@@ -120,8 +120,6 @@ class AdminProductsController extends Controller
             $selectedAttributes[$attributeValue->attribute_type_id] = $attributeValue->value;
         }
 
-
-
         return view('admin.Products.Show', [
             'product'                   => $product,
             'categories'                => $categories,
@@ -131,7 +129,10 @@ class AdminProductsController extends Controller
         ]);
     }
 
-    /** Create the product and a variation if $product is not null
+
+
+    /**
+     * Create the product and a variation if $product is not null.
      *
      * @param CreateProductRequest $request
      * @param Product|null $product
@@ -155,20 +156,33 @@ class AdminProductsController extends Controller
             }
 
             // Upload the main image
-            $mainImageName = ImageService::uploadSingleImage($request->file('main_image'), '/assets/images/products');
-            $galleryNames  = ImageService::uploadGalleryImages($request->file('gallery'), '/assets/images/product_gallery');
+            $mainImageName = ImageService::uploadSingleImage(
+                $request->file('main_image'),
+                '/assets/images/products'
+            );
+
+            $galleryNames = ImageService::uploadGalleryImages(
+                $request->file('gallery'),
+                '/assets/images/product_gallery'
+            );
 
             $createdProduct = Product::create([
-                'name'        => $validated['name'],
-                'sku'         => $validated['sku'],
-                'slug'        => $slug,
-                'video_link'  => $validated['video_link'],
-                'discount'    => $validated['discount'],
-                'description' => $validated['description'],
-                'stock'       => $validated['stock'],
-                'main_image'  => $mainImageName,
-                'category_id' => $validated['category_id'],
-                'gallery'     => $galleryNames,
+                'name'           => $validated['name'],
+                'sku'            => $validated['sku'],
+                'slug'           => $slug,
+                'video_link'     => $validated['video_link'],
+                'discount'       => $validated['discount'],
+                'description'    => $validated['description'],
+                'stock'          => $validated['stock'],
+
+                // Pricing
+                'purchase_price' => $validated['purchase_price'],
+                'retailer_price' => $validated['retailer_price'],
+                'price'          => $validated['price'],
+
+                'main_image'     => $mainImageName,
+                'category_id'    => $validated['category_id'],
+                'gallery'        => $galleryNames,
             ]);
 
             $category = Category::with('parent')
@@ -188,14 +202,15 @@ class AdminProductsController extends Controller
                 ]);
             }
 
+            $attributeValueNames = array_values(
+                array_filter($request->input('attribute_values', []))
+            );
 
-            $attributeValueNames = array_values(array_filter($request->input('attribute_values', [])));
             $attributeValueIds = AttributeValue::whereIn('value', $attributeValueNames)
                 ->pluck('id')
                 ->toArray();
 
             $createdProduct->attributeValues()->attach($attributeValueIds);
-
 
             if ($parentProduct) {
                 ProductVariants::create([
@@ -222,6 +237,8 @@ class AdminProductsController extends Controller
     }
 
 
+
+
     /**
      * Update the product
      *
@@ -246,7 +263,11 @@ class AdminProductsController extends Controller
                         @unlink($oldPath);
                     }
                 }
-                $mainImageName = ImageService::uploadSingleImage($request->file('main_image'), '/assets/images/products');
+
+                $mainImageName = ImageService::uploadSingleImage(
+                    $request->file('main_image'),
+                    '/assets/images/products'
+                );
             }
 
             // === GALLERY ===
@@ -263,21 +284,28 @@ class AdminProductsController extends Controller
             }
 
             $product->update([
-                'name'        => $validated['name'],
-                'sku'         => $validated['sku'],
-                'slug'        => $slug,
-                'discount'    => $validated['discount'],
-                'description' => $validated['description'],
-                'video_link'  => $validated['video_link'],
-                'stock'       => $validated['stock'],
-                'main_image'  => $mainImageName,
-                'category_id' => $validated['category_id'],
-                'gallery'     => $galleryNames,
+                'name'           => $validated['name'],
+                'sku'            => $validated['sku'],
+                'slug'           => $slug,
+                'discount'       => $validated['discount'],
+                'description'    => $validated['description'],
+                'video_link'     => $validated['video_link'],
+                'stock'          => $validated['stock'],
+
+                // Pricing
+                'purchase_price' => $validated['purchase_price'],
+                'retailer_price' => $validated['retailer_price'],
+                'price'          => $validated['price'],
+
+                'main_image'     => $mainImageName,
+                'category_id'    => $validated['category_id'],
+                'gallery'        => $galleryNames,
             ]);
 
             $categoryIds = [];
 
-            $category = Category::with('parent')->findOrFail($validated['category_id']);
+            $category = Category::with('parent')
+                ->findOrFail($validated['category_id']);
 
             while ($category) {
                 $categoryIds[] = $category->id;
@@ -286,8 +314,10 @@ class AdminProductsController extends Controller
 
             $product->categories()->sync($categoryIds);
 
+            $attributeValueNames = array_values(
+                array_filter($request->input('attribute_values', []))
+            );
 
-            $attributeValueNames = array_values(array_filter($request->input('attribute_values', [])));
             $attributeValueIds = AttributeValue::whereIn('value', $attributeValueNames)
                 ->pluck('id')
                 ->toArray();
@@ -304,6 +334,7 @@ class AdminProductsController extends Controller
                 ]);
         }
     }
+
 
 
 

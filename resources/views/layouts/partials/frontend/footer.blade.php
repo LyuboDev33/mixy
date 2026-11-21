@@ -1,79 +1,94 @@
-
-<!-- Footer Start -->
-<footer class="footer bg-cover jarallax" data-jarallax data-speed=".2">
-   <img src="/assets/images/footer-yukon-bg.jpg" alt="Фон на футъра" class="jarallax-img">
-   <div class="parallax-overly"></div>
-   <div class="container">
-
-      <div class="row footer-widgets">
-         <div class="col-lg-4 col-sm-6 mb-5 mb-lg-0">
-            <div class="footer-widget about-footer">
-               <div class="f-logo">
-                  <a href="{{ url('/') }}">
-                     <x-logo  width="250"/>
-                  </a>
-               </div>
-
-               <p>
-                  Юкон ООД произвежда качествени кашони и опаковки от велпапе,
-                  съобразени с нуждите на вашия бизнес. С опит от 1996 г.
-                  предлагаме надеждни и практични решения за опаковане и транспорт.
-               </p>
-
-               <div class="social-share">
-                  <a href="#" aria-label="Facebook"><i class="fab fa-facebook-f"></i></a>
-                  <a href="#" aria-label="X"><i class="fab fa-x-twitter"></i></a>
-                  <a href="#" aria-label="Instagram"><i class="fab fa-instagram"></i></a>
-                  <a href="#" aria-label="LinkedIn"><i class="fab fa-linkedin-in"></i></a>
-               </div>
-            </div>
-         </div>
-
-         <div class="col-lg-2 col-sm-4 offset-sm-1 offset-lg-0">
-            <div class="footer-widget">
-               <h3 class="widget-title">Полезни връзки</h3>
-               <ul>
-                  <li><a href="{{ url('/') }}">Начало</a></li>
-                  <li><a href="{{ url('/#za-nas') }}">За нас</a></li>
-                  <li><a href="{{ url('/#produkti') }}">Нашите продукти</a></li>
-                  <li><a href="{{ url('/#materiali') }}">Материали</a></li>
-                  <li><a href="{{ url('/#kontakti') }}">Контакти</a></li>
-               </ul>
-            </div>
-         </div>
-
-         <div class="col-lg-3 ps-lg-5 col-sm-6">
-            <div class="footer-widget">
-               <h3 class="widget-title">Нашите продукти</h3>
-               <ul>
-                  <li><a href="{{ url('/#produkti') }}">Транспортни кашони</a></li>
-                  <li><a href="{{ url('/#produkti') }}">Щанцови опаковки</a></li>
-                  <li><a href="{{ url('/#produkti') }}">Ламинирани опаковки</a></li>
-                  <li><a href="{{ url('/#produkti') }}">Рекламни дисплеи</a></li>
-                  <li><a href="{{ url('/#produkti') }}">Разделители и решетки</a></li>
-                  <li><a href="{{ url('/#produkti') }}">Специализирани опаковки</a></li>
-               </ul>
-            </div>
-         </div>
+  <!-- component: electronics/footer (full) -->
+  <footer class="ars-es-footer">
+    <div class="ars-container">
+      <div class="ars-es-footer__benefits">
+        <div><span class="ars-es-ico ars-es-ico--shipping" aria-hidden="true"></span><span><strong>Free
+              Shipping</strong><small>On orders over $99</small></span></div>
+        <div><span class="ars-es-ico ars-es-ico--return" aria-hidden="true"></span><span><strong>Easy
+              Returns</strong><small>30-day money back</small></span></div>
+        <div><span class="ars-es-ico ars-es-ico--shield" aria-hidden="true"></span><span><strong>Secure
+              Payment</strong><small>256-bit SSL checkout</small></span></div>
+        <div><span class="ars-es-ico ars-es-ico--support" aria-hidden="true"></span><span><strong>24/7
+              Support</strong><small>Real people, real help</small></span></div>
       </div>
-   </div>
-
-   <div class="footer-bottom">
-      <div class="container">
-         <div class="d-flex flex-wrap justify-content-between align-items-center">
-            <p class="text-info copy-right mb-0 order-2 order-md-1">
-               Авторски права &copy; {{ date('Y') }}
-               <a href="{{ url('/') }}">Юкон ООД</a>. Всички права запазени.
-            </p>
-
-            <nav class="footer-nav order-1 order-md-2">
-               <ul>
-                  <li><a href="{{ route('privacy') }}">Политика за поверителност</a></li>
-                  <li><a href="{{ route('conditions') }}">Общи условия</a></li>
-               </ul>
-            </nav>
-         </div>
+      <div class="ars-es-footer__grid">
+        <div class="ars-es-footer__brand">
+          <a href="index.html" class="ars-es-logo" aria-label="Arshan Electronics home"><span class="ars-es-logo__mark"
+              aria-hidden="true"><i class="ars-icon ars-i-arshan-electronics-home" aria-hidden="true"></i></span><span
+              class="ars-es-logo__word">Arshan</span></a>
+          <p>Your trusted destination for premium electronics and gadgets. Genuine products, fair prices and support
+            from people who love tech.</p>
+          <ul class="ars-es-social">
+            <li><a href="https://www.facebook.com/" aria-label="Arshan on Facebook" rel="noopener" target="_blank"><i
+                  class="fa-brands fa-facebook-f" aria-hidden="true"></i></a></li>
+            <li><a href="https://www.instagram.com/" aria-label="Arshan on Instagram" rel="noopener" target="_blank"><i
+                  class="fa-brands fa-instagram" aria-hidden="true"></i></a></li>
+            <li><a href="https://x.com/" aria-label="Arshan on X" rel="noopener" target="_blank"><i
+                  class="fa-brands fa-x-twitter" aria-hidden="true"></i></a></li>
+            <li><a href="https://www.youtube.com/" aria-label="Arshan on YouTube" rel="noopener" target="_blank"><i
+                  class="fa-brands fa-youtube" aria-hidden="true"></i></a></li>
+          </ul>
+        </div>
+        <div class="ars-es-footer__col">
+          <h3>Shop</h3>
+          <ul>
+            <li><a href="shop-grid.html?cat=headphones">Headphones</a></li>
+            <li><a href="shop-grid.html?cat=smartwatches">Smartwatches</a></li>
+            <li><a href="shop-grid.html?cat=laptops">Laptops</a></li>
+            <li><a href="shop-grid.html?cat=cameras">Cameras</a></li>
+            <li><a href="shop-grid.html?cat=gaming">Gaming</a></li>
+            <li><a href="shop-grid.html?tag=sale">Today’s Deals</a></li>
+          </ul>
+        </div>
+        <div class="ars-es-footer__col">
+          <h3>Customer Service</h3>
+          <ul>
+            <li><a href="contact.html">Contact Us</a></li>
+            <li><a href="my-account.html#ars-panel-orders">Track Order</a></li>
+            <li><a href="contact.html#ars-faq">Shipping Info</a></li>
+            <li><a href="contact.html#ars-faq">Returns &amp; Refunds</a></li>
+            <li><a href="contact.html#ars-faq">Warranty</a></li>
+            <li><a href="contact.html#ars-faq">FAQ</a></li>
+          </ul>
+        </div>
+        <div class="ars-es-footer__col">
+          <h3>Company</h3>
+          <ul>
+            <li><a href="about.html">About Arshan</a></li>
+            <li><a href="blog.html">Blog &amp; Guides</a></li>
+            <li><a href="about.html#ars-careers">Careers</a></li>
+            <li><a href="contact.html#ars-location">Store Locator</a></li>
+            <li><a href="my-account.html">My Account</a></li>
+          </ul>
+        </div>
+        <div class="ars-es-footer__col ars-es-footer__contact">
+          <h3>Contact Info</h3>
+          <ul>
+            <li><i class="ars-core-icon ars-icon ars-i-phone-alt" aria-hidden="true"></i><a href="tel:+12345678900">+1
+                234 567 8900</a></li>
+            <li><i class="ars-core-icon ars-icon ars-i-mail" aria-hidden="true"></i><a
+                href="mailto:support@arshan.com">support@arshan.com</a></li>
+            <li><i class="ars-core-icon ars-icon ars-i-map-pin" aria-hidden="true"></i><span>123 Tech Street, New York,
+                NY 10001</span></li>
+            <li><i class="ars-core-icon ars-icon ars-i-clock-alt-2" aria-hidden="true"></i><span>Mon – Sat: 9:00 AM –
+                8:00 PM</span></li>
+          </ul>
+        </div>
       </div>
-   </div>
-</footer>
-<!-- Footer End -->
+      <div class="ars-es-footer__bottom">
+        <p>© <span data-year>2026</span> Arshan. All rights reserved.</p>
+        <ul>
+          <li><a href="contact.html#ars-privacy">Privacy Policy</a></li>
+          <li><a href="contact.html#ars-terms">Terms of Service</a></li>
+          <li><a href="contact.html#ars-cookies">Cookie Policy</a></li>
+        </ul>
+        <ul class="ars-es-pay" aria-label="Accepted payment methods">
+          <li class="ars-pay-logo ars-es-pay--visa">VISA</li>
+          <li class="ars-pay-logo ars-es-pay--mc"><i></i><i></i><span class="ars-visually-hidden">Mastercard</span></li>
+          <li class="ars-pay-logo">AMEX</li>
+          <li class="ars-pay-logo ars-es-pay--pp">PayPal</li>
+          <li class="ars-pay-logo"><i class="fa-brands fa-apple" aria-hidden="true"></i>Pay</li>
+        </ul>
+      </div>
+    </div>
+  </footer>

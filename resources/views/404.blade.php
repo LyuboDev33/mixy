@@ -2,70 +2,41 @@
 <x-frontend>
 
     @section('SEO')
-        <title>Страница 404 | ЮКОН</title>
+        <title>Страница 404 | Микси</title>
         <meta name="robots" content="noindex, follow">
     @endsection
 
-    <section class="error-page">
-        <div class="container">
-            <div class="error-page__wrapper">
+    <section class="ars-pg-404">
+        <div class="ars-pg-404__bg" aria-hidden="true"></div>
 
-                <!-- Decorative background -->
-                <div class="error-page__decoration error-page__decoration--one"></div>
-                <div class="error-page__decoration error-page__decoration--two"></div>
+        <div class="ars-container ars-pg-404__inner">
 
-                <!-- Floating icon -->
-                <div class="error-page__icon">
-                    <i class="fa-solid fa-box-open"></i>
-                </div>
+            <div class="ars-pg-404__code" aria-hidden="true">
+                <span>4</span>
+                <span>0</span>
+                <span>4</span>
+            </div>
 
-                <!-- Large 404 typography -->
-                <div class="error-page__number">
-                    404
-                </div>
+            <h1>Опа! Тази страница си е взела почивен ден.</h1>
 
-                <!-- Text -->
-                <div class="error-page__content">
+            <p>
+                Страницата, която търсите, може да е преместена или връзката вече да не е актуална.
+                Нека ви помогнем да се върнете на правилното място.
+            </p>
 
-                    <span class="error-page__label">
-                        <span class="error-page__label-dot"></span>
-                        СТРАНИЦАТА НЕ Е НАМЕРЕНА
-                    </span>
+            <div class="ars-pg-404__links">
 
-                    <h1 class="error-page__title">
-                        Опа! Нещо се <span>обърка.</span>
-                    </h1>
+                <a class="ars-btn ars-btn--primary" href="{{ url('/') }}">
+                    <i class="ars-core-icon ars-icon ars-i-home-alt" aria-hidden="true"></i>
+                    Към началната страница
+                </a>
 
-                    <p class="error-page__description">
-                        Изглежда страницата, която търсите, е преместена,
-                        изтрита или никога не е съществувала.
-                        Но не се притеснявайте — винаги можете да се върнете
-                        към началото.
-                    </p>
-
-                    <div class="error-page__actions">
-
-                        <a href="{{ route('home') }}"
-                           class="error-page__button error-page__button--primary">
-                            <i class="fa-solid fa-house"></i>
-                            Към началната страница
-                            <i class="fa-solid fa-arrow-right"></i>
-                        </a>
-                    </div>
-
-                </div>
-
-                <!-- Bottom decoration -->
-                <div class="error-page__footer">
-                    <span class="error-page__footer-line"></span>
-                    <span>
-                        <i class="fa-solid fa-circle-info"></i>
-                        Код на грешката: 404
-                    </span>
-                    <span class="error-page__footer-line"></span>
-                </div>
+                <a class="ars-btn ars-btn--outline" href="{{ url('/contact') }}">
+                    Свържете се с нас
+                </a>
 
             </div>
+
         </div>
     </section>
 

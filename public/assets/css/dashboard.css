@@ -7,9 +7,9 @@ p {
 }
 
 :root {
-    --dash-accent: #fc5523;
-    --dash-accent-dark: #dc4318;
-    --dash-accent-soft: #fff1eb;
+    --dash-accent: #1355d7;
+    --dash-accent-dark: #4578de;
+    --dash-accent-soft: #eef3fe;
     --dash-bg: #f5f6f8;
     --dash-surface: #fff;
     --dash-text: #202b3a;
@@ -198,7 +198,6 @@ p {
 
 .dashboard-sidebar__nav a.is-active {
     background: var(--dash-accent-soft);
-    border-color: #ffe0d3;
     color: var(--dash-accent-dark);
     font-weight: 650;
     box-shadow: inset 3px 0 0 var(--dash-accent);
@@ -210,7 +209,7 @@ p {
 
 .dashboard-sidebar__nav a.is-active:hover {
     transform: none;
-    background: #ffebe1;
+    /* background: #ffebe1; */
 }
 
 /* Header */
@@ -306,7 +305,6 @@ p {
 .dashboard-dropdown__toggle:hover,
 .dashboard-dropdown.is-open .dashboard-dropdown__toggle {
     background: #fff;
-    border-color: #f5b59f;
     color: var(--dash-text);
     box-shadow: 0 3px 12px rgba(252, 85, 35, .08);
     text-decoration: none;
@@ -831,8 +829,8 @@ p {
 .dashboard-body .dashboard-content .btn-primary,
 .dashboard-body .dashboard-content .btn-success,
 .dashboard-body .dashboard-content .btn-secondary {
-    background: #fc5523;
-    border-color: #fc5523;
+    background: #1355d7;
+    border-color: #1355d7;
     color: #fff;
 }
 
@@ -1212,14 +1210,14 @@ p {
 }
 
 .dashboard-body .dashboard-content .product__all-title a:hover {
-    color: #fc5523;
+    color: #1355d7;
 }
 
 .dashboard-body .dashboard-content .product__all-price {
     margin: 0 0 12px;
     font-size: 1.05rem;
     font-weight: 800;
-    color: #fc5523;
+    color: #1355d7;
     line-height: 1.5;
 }
 
@@ -1279,8 +1277,8 @@ p {
 }
 
 .dashboard-body .dashboard-content .page-item.active .page-link {
-    background: #fc5523;
-    border-color: #fc5523;
+    background: #1355d7;
+    border-color: #1355d7;
     color: #fff;
 }
 

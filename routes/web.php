@@ -42,11 +42,11 @@ Route::get('/checkout/sucess', [ShopController::class, 'success'])->name('checko
 Route::post('/checkout/promocode/apply', [ShopController::class, 'applyPromoCode'])->name('checkout.promo.apply');
 
 Route::post('/cart/add/{product}', [OrdersController::class, 'addProduct'])->name('product.cart.add');
+Route::post('/cart/decrease/{product}', [OrdersController::class, 'decreaseProduct'])->name('cart.decrease');
+
 Route::delete('/cart/remove/{productId}', [OrdersController::class, 'removeProduct'])->name('cart.remove');
 Route::post('/order/create', [OrdersController::class, 'create'])->name('order.create');
 
-/** All offer routes */
-Route::post('/offers/store', [OfferController::class, 'store'])->name('offers.store');
 
 
 /** All wishlist routes */

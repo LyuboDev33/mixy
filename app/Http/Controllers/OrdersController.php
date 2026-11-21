@@ -8,6 +8,7 @@ use App\Models\Admin\Promocode;
 use App\Models\Order;
 use App\Models\OrderProduct;
 use App\Models\Product;
+use App\Models\Role;
 use App\Services\ShopService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -20,11 +21,12 @@ use Illuminate\Support\Facades\Storage;
 class OrdersController extends Controller
 {
 
+
     /**
      * Add a product to the session cart.
      *
-     * Validates stock availability and calculates pricing
-     * entirely on the server using quantity-based prices.
+     * Validates stock availability and calculates the product
+     * price and discount directly from the product model.
      *
      * @param Request $request
      * @param Product $product
@@ -70,10 +72,13 @@ class OrdersController extends Controller
 
         $productKey = (string) $product->id;
 
-        $existingQuantity = isset($products[$productKey]) ? (int) $products[$productKey]['quantity'] : 0;
+        $existingQuantity = isset($products[$productKey])
+            ? (int) $products[$productKey]['quantity']
+            : 0;
 
         $newQuantity = $existingQuantity + $quantity;
 
+        // Check the combined quantity against stock.
         if ($newQuantity > $stock) {
             return back()
                 ->withErrors([
@@ -82,27 +87,30 @@ class OrdersController extends Controller
                 ->withInput();
         }
 
-        // Calculate the correct price entirely on the backend.
-        try {
-            $pricing = ShopService::calculateProductPrice($product, $newQuantity);
-        } catch (\InvalidArgumentException $exception) {
+        // Calculate the product price.
+        $originalPrice = (float) $product->price;
+        $discount = (float) ($product->discount ?? 0);
 
-            return back()
-                ->withErrors([
-                    'quantity' => $exception->getMessage(),
-                ])
-                ->withInput();
-        }
+        $finalPrice = round(
+            $originalPrice * (1 - $discount / 100),
+            2
+        );
 
+        $totalPrice = round(
+            $finalPrice * $newQuantity,
+            2
+        );
+
+        // Store the product in the session cart.
         $products[$productKey] = [
             'product_id' => $product->id,
             'name' => $product->name,
             'slug' => $product->slug,
-            'price' => $pricing['original_unit_price'],
-            'discount' => $pricing['discount'],
-            'final_price' => $pricing['unit_price'],
-            'total_price' => $pricing['total_price'],
-            'quantity' => $pricing['quantity'],
+            'price' => $originalPrice,
+            'discount' => $discount,
+            'final_price' => $finalPrice,
+            'total_price' => $totalPrice,
+            'quantity' => $newQuantity,
             'image' => $product->main_image,
         ];
 
@@ -113,6 +121,7 @@ class OrdersController extends Controller
             'Продуктът беше добавен успешно в количката!'
         );
     }
+
 
 
     /** Remove a product from the cart
@@ -145,6 +154,7 @@ class OrdersController extends Controller
     }
 
 
+
     /**
      * Create a new order.
      *
@@ -167,11 +177,24 @@ class OrdersController extends Controller
 
         $sessionPromoCode = Session::get('promo_code');
 
+        // Determine the customer type from the authenticated user's roles.
+        $user = $request->user();
+
+        $userId = $user?->id;
+
+        $clientType = $user && $user->roles()
+            ->where('name', 'b2b_client')
+            ->exists()
+            ? Role::CLIENT_TYPE_B2B
+            : Role::CLIENT_TYPE_B2C;
+
         try {
             $transactionResult = DB::transaction(function () use (
                 $validated,
                 $cartProducts,
-                $sessionPromoCode
+                $sessionPromoCode,
+                $userId,
+                $clientType
             ) {
                 $verifiedProducts = [];
                 $subtotalCents = 0;
@@ -221,19 +244,30 @@ class OrdersController extends Controller
                         );
                     }
 
-                    // Always use the current database quantity tier.
-                    $pricing = ShopService::calculateProductPrice(
-                        $databaseProduct,
-                        $quantity
-                    );
+                    // Always calculate prices using current database values.
+                    $originalPrice = (float) $databaseProduct->price;
+                    $discount = (float) ($databaseProduct->discount ?? 0);
+
+                    if (
+                        !is_finite($originalPrice) ||
+                        $originalPrice < 0 ||
+                        !is_finite($discount) ||
+                        $discount < 0 ||
+                        $discount > 100
+                    ) {
+                        throw new \InvalidArgumentException(
+                            'Невалидна цена или отстъпка за продукт: '
+                                . $databaseProduct->name
+                        );
+                    }
 
                     // Convert to cents to avoid float accumulation.
-                    $unitPriceCents = (int) round(
-                        $pricing['unit_price'] * 100
+                    $originalPriceCents = (int) round(
+                        $originalPrice * 100
                     );
 
-                    $originalPriceCents = (int) round(
-                        $pricing['original_unit_price'] * 100
+                    $unitPriceCents = (int) round(
+                        $originalPriceCents * (1 - $discount / 100)
                     );
 
                     $lineTotalCents = $unitPriceCents * $quantity;
@@ -246,10 +280,11 @@ class OrdersController extends Controller
                         'original_price_cents' => $originalPriceCents,
                         'unit_price_cents' => $unitPriceCents,
                         'line_total_cents' => $lineTotalCents,
-                        'discount' => $pricing['discount'],
+                        'discount' => $discount,
                     ];
                 }
 
+                // Validate and calculate the promotional code discount.
                 $promoCode = null;
                 $promoCodeName = null;
                 $promoDiscountCents = 0;
@@ -271,7 +306,11 @@ class OrdersController extends Controller
 
                     $percentage = (float) $promoCode->percentage_promo_code;
 
-                    if ($percentage < 0 || $percentage > 100) {
+                    if (
+                        !is_finite($percentage) ||
+                        $percentage < 0 ||
+                        $percentage > 100
+                    ) {
                         throw new \InvalidArgumentException(
                             'Промокодът има невалидна отстъпка.'
                         );
@@ -289,9 +328,12 @@ class OrdersController extends Controller
                     $subtotalCents - $promoDiscountCents
                 );
 
-
+                // Create the order.
                 $order = Order::create([
                     'order_number' => 'ORD-' . date('dmy') . '-' . random_int(1000, 9999),
+
+                    'user_id' => $userId,
+                    'client_type' => $clientType,
 
                     'first_name' => $validated['fname'],
                     'last_name' => $validated['lname'],
@@ -323,19 +365,19 @@ class OrdersController extends Controller
                     ),
 
                     'company_name' => !empty($validated['request_invoice'])
-                        ? $validated['company_name']
+                        ? ($validated['company_name'] ?? null)
                         : null,
 
                     'company_mol' => !empty($validated['request_invoice'])
-                        ? $validated['company_mol']
+                        ? ($validated['company_mol'] ?? null)
                         : null,
 
                     'company_bulstat' => !empty($validated['request_invoice'])
-                        ? $validated['company_bulstat']
+                        ? ($validated['company_bulstat'] ?? null)
                         : null,
 
                     'company_address' => !empty($validated['request_invoice'])
-                        ? $validated['company_address']
+                        ? ($validated['company_address'] ?? null)
                         : null,
 
                     'subtotal' => $subtotalCents / 100,
@@ -347,6 +389,7 @@ class OrdersController extends Controller
                     'status' => Order::STATUS_PENDING,
                 ]);
 
+                // Create order products and update stock.
                 $orderProducts = [];
 
                 foreach ($verifiedProducts as $item) {
@@ -403,11 +446,13 @@ class OrdersController extends Controller
         $orderProducts = $transactionResult['orderProducts'];
         $promoCode = $transactionResult['promoCode'];
 
+        // Clear the cart after successful order creation.
         Session::forget([
             'products',
             'promo_code',
         ]);
 
+        // Send order confirmation email.
         try {
             Mail::to($newOrder->email)->send(
                 new OrderCreated(
@@ -421,5 +466,49 @@ class OrdersController extends Controller
         }
 
         return redirect()->route('checkout.succes');
+    }
+
+
+    /**
+     * Decrease the quantity of a product in the cart.
+     *
+     * @param Product $product
+     * @return RedirectResponse
+     */
+    public function decreaseProduct(Product $product): RedirectResponse
+    {
+        $products = Session::get('products', []);
+
+        $productKey = (string) $product->id;
+
+        if (!isset($products[$productKey])) {
+            return back()->withErrors([
+                'cart' => 'Продуктът не е намерен в количката.',
+            ]);
+        }
+
+        $quantity = (int) $products[$productKey]['quantity'];
+
+        if ($quantity <= 1) {
+            unset($products[$productKey]);
+        } else {
+            $newQuantity = $quantity - 1;
+
+            $products[$productKey]['quantity'] = $newQuantity;
+
+            $unitPrice = (float) $products[$productKey]['final_price'];
+
+            $products[$productKey]['total_price'] = round(
+                $unitPrice * $newQuantity,
+                2
+            );
+        }
+
+        Session::put('products', $products);
+
+        return back()->with(
+            'success',
+            'Количеството беше актуализирано успешно.'
+        );
     }
 }
