@@ -2379,7 +2379,7 @@ html.ars-es-nav-open .ars-es-header {
 
 .ars-es-card__media {
     position: relative;
-    aspect-ratio: 8 / 4;
+    /* aspect-ratio: 8 / 4; */
     overflow: hidden;
     border-radius: 12px;
     background: #fff;
@@ -4201,7 +4201,7 @@ html.ars-es-nav-open .ars-es-header {
 }
 
 .ars-es-page .ars-gallery__main {
-    aspect-ratio: 4 / 3;
+    /* aspect-ratio: 4 / 3; */
     border: 1px solid var(--line);
     border-radius: 20px;
     background: #fff;

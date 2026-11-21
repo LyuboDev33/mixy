@@ -19,8 +19,15 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
-        View::composer('*', function ($view) {
-            $view->with('isB2BClient', $this->isB2BClient());
+        $isB2BClient = null;
+
+        View::composer('*', function ($view) use (&$isB2BClient) {
+
+            if ($isB2BClient === null) {
+                $isB2BClient = $this->isB2BClient();
+            }
+
+            $view->with('isB2BClient', $isB2BClient);
         });
 
         Paginator::useBootstrapFive();
@@ -40,7 +47,7 @@ class AppServiceProvider extends ServiceProvider
         return Cache::remember(
             "user:{$userId}:is_b2b_client",
             now()->addMinutes(30),
-            fn () => DB::table('role_user')
+            fn() => DB::table('role_user')
                 ->join('roles', 'roles.id', '=', 'role_user.role_id')
                 ->where('role_user.user_id', $userId)
                 ->where('roles.role_name', Role::CLIENT_TYPE_B2B)

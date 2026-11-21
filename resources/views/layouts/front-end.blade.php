@@ -67,7 +67,7 @@
     <link rel="stylesheet" href="{{ asset('assets_frontend/css/pages.css') }}">
     <link rel="stylesheet" href="{{ asset('assets_frontend/css/style.css') }}">
     <link rel="stylesheet" href="{{ asset('assets_frontend/css/shop.css') }}">
-    <link rel="stylesheet" href="{{ asset('assets_frontend/css/electronics-shop.css') }}">
+    <link rel="stylesheet" href="{{ asset('/assets_frontend/css/electronics-shop.css') }}">
     <link rel="stylesheet" href="{{ asset('assets_frontend/css/motion.css') }}">
         <link rel="stylesheet" href="{{ asset('assets_frontend/css/ulitilies.css') }}">
 
@@ -80,6 +80,31 @@
 
 <body class="ars-es-page ars-es-home" data-ar-section="home">
 
+    <!-- component: electronics/topbar -->
+    <div class="ars-es-topbar">
+      <div class="ars-container ars-es-topbar__inner">
+        <ul class="ars-es-topbar__msgs" data-ar-rotator>
+          <li>
+            <span class="ars-es-ico ars-es-ico--shipping" aria-hidden="true"></span>
+            Free shipping on orders over $99
+          </li>
+          <li>
+            <span class="ars-es-ico ars-es-ico--return" aria-hidden="true"></span>
+            30-day easy returns
+          </li>
+          <li>
+            <span class="ars-es-ico ars-es-ico--shield" aria-hidden="true"></span>
+            2-year Arshan warranty
+          </li>
+        </ul>
+        <ul class="ars-es-topbar__links">
+          <li><a href="my-account.html#ars-panel-orders">Track Order</a></li>
+          <li><a href="contact.html#ars-faq">Help Center</a></li>
+          <li><a href="contact.html#ars-location">Store Locator</a></li>
+          <li><span class="ars-es-topbar__cur">USD $</span></li>
+        </ul>
+      </div>
+    </div>
 
     @include('layouts.partials.frontend.header')
 
