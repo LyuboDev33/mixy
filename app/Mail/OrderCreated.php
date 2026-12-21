@@ -29,7 +29,7 @@ class OrderCreated extends Mailable
         return new Envelope(
             from: new Address(
                 'contact@reluxtop.com',
-                'ЮКОН ЕООД - Потвърждение за поръчка'
+                'Микс Шоп - Потвърждение за поръчка'
             ),
             subject:
                 'Потвърждение на поръчка #' .

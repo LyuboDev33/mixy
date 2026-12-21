@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\Role;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
@@ -14,6 +15,11 @@ return new class extends Migration
         Schema::create('orders', function (Blueprint $table) {
             $table->id();
 
+            $table->foreignId('user_id')
+                ->nullable()
+                ->constrained('users')
+                ->nullOnDelete();
+
             $table->string('order_number', 255)->unique();
 
             // Customer details
@@ -21,7 +27,7 @@ return new class extends Migration
             $table->string('last_name');
             $table->string('phone');
             $table->string('email');
-            $table->string('client_type')->default('b2c')->index();
+            $table->string('client_type')->default(Role::CLIENT_TYPE_B2C)->index();
 
             // Delivery
             $table->string('delivery_method');

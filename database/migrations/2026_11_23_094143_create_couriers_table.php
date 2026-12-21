@@ -11,12 +11,14 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('ekont_offices', function (Blueprint $table) {
+        Schema::create('couriers', function (Blueprint $table) {
             $table->id();
+
             $table->string('name');
-            $table->integer('office_id');
-            $table->string('city');
-            $table->string('full_address');
+            $table->string('slug')->unique();
+
+            $table->boolean('is_active')->default(true);
+
             $table->timestamps();
         });
     }
@@ -26,6 +28,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists('ekont_offices');
+        Schema::dropIfExists('couriers');
     }
 };

@@ -286,7 +286,7 @@
                                         <th>Продукт</th>
                                         <th>Ед. цена</th>
                                         <th>Отстъпка</th>
-                                        <th>К-во</th>
+                                        <th>Брой</th>
                                         <th class="text-end">Общо</th>
                                     </tr>
                                 </thead>

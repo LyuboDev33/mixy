@@ -21,9 +21,9 @@
 
     <link rel="stylesheet" href="/assets/css/shop.css?v=<?php echo time(); ?>" />
 
-
-    <link rel="icon" sizes="180x180" href="{{ asset('assets/images/favicon/favicon-yukon.png') }}?v={{ time() }}">
-
+  <!-- Favicon -->
+    <link rel="icon" sizes="180x180"
+        href="{{ asset('/assets_frontend/images/x-favicon.png') }}?v={{ time() }}">
 
     <link rel="stylesheet" href="https://unpkg.com/lenis@1.3.23/dist/lenis.css">
 

@@ -2,7 +2,9 @@
 
 namespace App\Models;
 
+use App\Models\User;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Order extends Model
@@ -20,11 +22,13 @@ class Order extends Model
     ];
 
     protected $fillable = [
+        'user_id',
         'order_number',
         'first_name',
         'last_name',
         'phone',
         'email',
+        'client_type',
 
         'delivery_method',
         'city',
@@ -59,5 +63,11 @@ class Order extends Model
         return $this->hasMany(OrderProduct::class);
     }
 
-
+    /**
+     * Get the user who placed the order.
+     */
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class);
+    }
 }

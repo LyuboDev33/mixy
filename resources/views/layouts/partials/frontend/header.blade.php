@@ -30,9 +30,25 @@
         </div>
         <div class="ars-es-utils">
 
-            <a class="ars-es-util ars-es-util--account" href="{{ route('login') }}" data-es-account><span
-                    class="ars-es-ico ars-es-ico--user" aria-hidden="true"></span><span class="ars-es-util__text"><small
-                        data-es-account-hello>Вход в</small><strong>Акаунта</strong></span></a>
+           @if (Auth::check())
+    <a class="ars-btn ars-es-btn-primary ars-es-promocard__btn"
+        href="{{ route('dashboard') }}">
+        Моят акаунт
+        <i class="ars-core-icon ars-icon--arrow ars-icon ars-i-arrow"
+            aria-hidden="true"></i>
+    </a>
+@else
+    <a class="ars-es-util ars-es-util--account"
+        href="{{ route('login') }}"
+        data-es-account>
+        <span class="ars-es-ico ars-es-ico--user"
+            aria-hidden="true"></span>
+        <span class="ars-es-util__text">
+            <small data-es-account-hello>Вход в</small>
+            <strong>Акаунта</strong>
+        </span>
+    </a>
+@endif
 
             <button type="button" class="ars-es-util ars-es-util--wish" data-es-drawer-open="wishlist"
                 aria-label="Wishlist, 0 items" data-es-count-label="Wishlist, {n} items"><span

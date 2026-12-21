@@ -29,7 +29,7 @@
     @endsection
 
 
-    <section class="ars-es-pagehead ars-es-pagehead--slim">
+    {{-- <section class="ars-es-pagehead ars-es-pagehead--slim">
         <div class="ars-container">
             <nav class="ars-breadcrumb ars-es-crumbs" aria-label="Навигация">
                 <ol>
@@ -42,7 +42,7 @@
                 </ol>
             </nav>
         </div>
-    </section>
+    </section> --}}
 
     <!-- Single product -->
     <section class="ars-es-section ars-es-section--top" aria-label="Продукт">
@@ -60,7 +60,7 @@
                         @endforeach
                     </div>
                     <div class="ars-gallery__main" data-ar-gallery-main="">
-                        @if ((float) $product->discount > 0)
+                        @if (!$isB2BClient && (float) $product->discount > 0)
                             <span class="ars-gallery__badge" data-es-single-badge=""><span
                                     class="ars-es-badge ars-es-badge--deal">-{{ (float) $product->discount }}%</span></span>
                         @endif
@@ -99,18 +99,41 @@
                         <span class="ars-es-stock ars-es-stock--low"
                             data-es-single-stock="">{{ (int) $product->stock > 0 ? 'В наличност: ' . $product->stock . ' бр.' : 'Изчерпан' }}</span>
                     </div>
-                    <div class="ars-summary__price" data-es-single-price=""><span
-                            class="ars-price ars-es-price ars-es-price--lg"><ins><span
-                                    class="ars-visually-hidden">Цена </span>{{ $finalPrice }} €</ins>
-                            @if ((float) $product->discount > 0)
-                                <del><span class="ars-visually-hidden">Стара цена </span>{{ $originalPrice }} €</del>
+                    <div class="ars-summary__price" data-es-single-price="">
+                        <span class="ars-price ars-es-price ars-es-price--lg">
+                            @if ($isB2BClient)
+                                <ins>
+                                    <span class="text-black"><u>B2B цена</u></span>
+                                    {{ number_format((float) $product->retailer_price, 2, ',', ' ') }} €
+                                </ins>
+                            @elseif ((float) $product->discount > 0)
+                                <ins>
+                                    <span class="ars-visually-hidden">Цена с отстъпка</span>
+                                    {{ number_format((float) $product->price * (1 - (float) $product->discount / 100), 2, ',', ' ') }}
+                                    €
+                                </ins>
+                                <del>
+                                    <span class="ars-visually-hidden">Редовна цена</span>
+                                    {{ number_format((float) $product->price, 2, ',', ' ') }} €
+                                </del>
+                            @else
+                                <ins>
+                                    <span class="ars-visually-hidden">Цена</span>
+                                    {{ number_format((float) $product->price, 2, ',', ' ') }} €
+                                </ins>
                             @endif
                         </span>
-                        @if ((float) $product->discount > 0)
+                        @if (!$isB2BClient && (float) $product->discount > 0)
                             <span class="ars-es-save">Спестявате
-                                {{ number_format((float) $originalPrice - (float) $finalPrice, 2, '.', '') }} €</span>
+                                {{ number_format(((float) $product->price * (float) $product->discount) / 100, 2, ',', ' ') }}
+                                €</span>
                         @endif
                     </div>
+                    @if ($isB2BClient)
+                        <p class="ars-line__meta" role="status">
+                            В момента виждате цените като търговец на дребно (B2B).
+                        </p>
+                    @endif
                     <p class="ars-summary__text" data-es-single-desc="">
                         {{ \Illuminate\Support\Str::limit(strip_tags($product->description ?? ''), 220) }}</p>
                     <ul class="ars-es-summary__keys" data-es-single-keys="">
@@ -158,8 +181,7 @@
                                 <span class="ars-es-ico ars-es-ico--cart" aria-hidden="true"></span>
                                 Добави в количката
                             </button>
-                            <button type="submit" class="ars-btn ars-es-btn-outline" name="buy_now" value="1"
-                                @if ((int) $product->stock < 1) disabled @endif>Купи сега</button>
+
                         </div>
                         @error('quantity')
                             <p role="alert">{{ $message }}</p>
@@ -288,7 +310,7 @@
                                     бр.</small></li>
                             <li class="ars-es-hl"><span class="ars-es-hl__ico"><i
                                         class="ars-core-icon ars-icon ars-i-shield"
-                                        aria-hidden="true"></i></span><strong>Цена</strong><small>{{ $finalPrice }}
+                                        aria-hidden="true"></i></span><strong>Цена</strong><small>{{ number_format((float) ($isB2BClient ? $product->retailer_price : $product->price * (1 - (float) $product->discount / 100)), 2, ',', ' ') }}
                                     €</small></li>
                         </ul>
                     </div>
@@ -313,7 +335,8 @@
                                 </tr>
                                 <tr>
                                     <th scope="row">Цена</th>
-                                    <td>{{ $finalPrice }} €</td>
+                                    <td>{{ number_format((float) ($isB2BClient ? $product->retailer_price : $product->price * (1 - (float) $product->discount / 100)), 2, ',', ' ') }}
+                                        €</td>
                                 </tr>
                                 <tr>
                                     <th scope="row">Каталожен номер</th>
@@ -469,7 +492,8 @@
                     <article class="ars-product ars-es-card" data-es-product="{{ $similarProduct->id }}"
                         data-url="{{ route('shop.show', $similarProduct->slug) }}"
                         data-cat="{{ $similarProduct->categories->first()?->slug }}"
-                        data-price="{{ $similarProduct->price }}" data-order="{{ $loop->iteration }}">
+                        data-price="{{ $isB2BClient ? $similarProduct->retailer_price : $similarProduct->price * (1 - (float) ($similarProduct->discount ?? 0) / 100) }}"
+                        data-order="{{ $loop->iteration }}">
 
                         <div class="ars-es-card__media">
 
@@ -482,7 +506,7 @@
                                     decoding="async">
                             </a>
 
-                            @if ((float) ($similarProduct->discount ?? 0) > 0)
+                            @if (!$isB2BClient && (float) ($similarProduct->discount ?? 0) > 0)
                                 <div class="ars-es-card__badges">
                                     <span class="ars-es-badge ars-es-badge--sale">
                                         -{{ (float) $similarProduct->discount }}%
@@ -535,22 +559,27 @@
                             <div class="ars-es-card__foot">
 
                                 <span class="ars-price ars-es-price">
-
-                                    <ins>
-                                        <span class="ars-visually-hidden">Цена</span>
-
-                                        {{ number_format((float) $similarProduct->price * (1 - (float) ($similarProduct->discount ?? 0) / 100), 2, '.', '') }}
-                                        €
-                                    </ins>
-
-                                    @if ((float) ($similarProduct->discount ?? 0) > 0)
+                                    @if ($isB2BClient)
+                                        <ins>
+                                            <span class="text-black"><u>B2B цена</u></span>
+                                            {{ number_format((float) $similarProduct->retailer_price, 2, ',', ' ') }} €
+                                        </ins>
+                                    @elseif ((float) ($similarProduct->discount ?? 0) > 0)
+                                        <ins>
+                                            <span class="ars-visually-hidden">Цена с отстъпка</span>
+                                            {{ number_format((float) $similarProduct->price * (1 - (float) $similarProduct->discount / 100), 2, ',', ' ') }}
+                                            €
+                                        </ins>
                                         <del>
                                             <span class="ars-visually-hidden">Редовна цена</span>
-
-                                            {{ number_format((float) $similarProduct->price, 2, '.', '') }} €
+                                            {{ number_format((float) $similarProduct->price, 2, ',', ' ') }} €
                                         </del>
+                                    @else
+                                        <ins>
+                                            <span class="ars-visually-hidden">Цена</span>
+                                            {{ number_format((float) $similarProduct->price, 2, ',', ' ') }} €
+                                        </ins>
                                     @endif
-
                                 </span>
 
                                 <form action="{{ route('product.cart.add', $similarProduct) }}" method="POST">
@@ -578,4 +607,30 @@
 
         </div>
     </section>
+
+    <x-modal :session="session()->has('success')">
+        <h3>Продуктът беше добавен в количката!</h3>
+
+        <p class="mb-4">
+            Продуктът беше добавен успешно във вашата количка.
+        </p>
+
+        <div class="d-flex flex-column gap-3 mt-4">
+
+            <a href="{{ route('cart') }}" class="ars-btn ars-es-btn-primary">
+                Към количката
+            </a>
+
+            <button type="button" class="ars-btn" data-bs-dismiss="modal">
+                Продължи с пазаруването
+            </button>
+
+        </div>
+    </x-modal>
+
+    {{-- <x-modal session="success">
+        <h3>Успешно!</h3>
+        <p>{{ session('success') }}</p>
+    </x-modal> --}}
+
 </x-frontend>

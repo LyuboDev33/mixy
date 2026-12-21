@@ -1300,7 +1300,7 @@
 .ars-gallery__main {
   position: relative;
   overflow: hidden;
-  aspect-ratio: 4 / 5;
+  aspect-ratio: 8 / 5;
   border-radius: var(--radius-lg);
   background: var(--shop-surface);
   cursor: zoom-in;

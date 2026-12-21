@@ -14,11 +14,24 @@
         <meta name="twitter:title" content="Завършване на поръчката | ЮКОН ООД">
         <meta name="author" content="ЮКОН ООД">
         <meta name="application-name" content="ЮКОН ООД">
-        <meta name="theme-color" content="#d18b36">
+        <meta name="theme-color" content="#ff5424">
     @endsection
+
+
 
     <section class="checkout main-content-wrapper">
         <div class="container">
+            <ol class="ars-steps ars-es-steps">
+                <li class="is-done">
+                    <span><svg class="ars-core-icon" aria-hidden="true" viewBox="0 0 24 24">
+                            <g>
+                                <path d="m5 12.5 4.5 4.5L19 7.5"></path>
+                            </g>
+                        </svg></span>Количка
+                </li>
+                <li class="is-current"><span>2</span>Поръчка</li>
+                <li class=""><span>3</span>Завършена поръчка</li>
+            </ol>
             <div class="checkout__eyebrow">Последна стъпка</div>
             <h1 class="checkout__heading">Завършване на поръчката</h1>
             <p class="checkout__intro">Попълнете данните си и прегледайте поръчката преди потвърждение.</p>
@@ -95,7 +108,10 @@
                             <input type="hidden" name="delivery_method" id="delivery_method"
                                 value="{{ old('delivery_method', 'personal') }}">
 
+
                             <div class="checkout__choices nav" id="checkout-delivery-tabs" role="tablist">
+
+                                {{-- Personal address --}}
                                 <button
                                     class="checkout__choice nav-link {{ old('delivery_method', 'personal') === 'personal' ? 'active' : '' }}"
                                     id="delivery-personal-tab" data-bs-toggle="tab"
@@ -103,38 +119,40 @@
                                     aria-controls="personal-delivery"
                                     aria-selected="{{ old('delivery_method', 'personal') === 'personal' ? 'true' : 'false' }}"
                                     data-delivery="personal">
-                                    <span class="checkout__choice-icon"><i class="fa-solid fa-house"></i></span>
-                                    <span><strong>Личен адрес</strong><small>Доставка до посочен адрес</small></span>
+
+                                    <span class="checkout__choice-icon">
+                                        <i class="fa-solid fa-house"></i>
+                                    </span>
+
+                                    <span>
+                                        <strong>Личен адрес</strong>
+                                        <small>Доставка до посочен адрес</small>
+                                    </span>
                                 </button>
-                                <button
-                                    class="checkout__choice nav-link {{ old('delivery_method') === 'office' ? 'active' : '' }}"
-                                    id="delivery-office-tab" data-bs-toggle="tab" data-bs-target="#office-delivery"
-                                    type="button" role="tab" aria-controls="office-delivery"
-                                    aria-selected="{{ old('delivery_method') === 'office' ? 'true' : 'false' }}"
-                                    data-delivery="office">
-                                    <span class="checkout__choice-icon"><i class="fa-solid fa-box"></i></span>
-                                    <span><strong>Еконт</strong><small>Доставка до офис на Еконт</small></span>
-                                </button>
-                                <button
-                                    class="checkout__choice nav-link {{ old('delivery_method') === 'speedy' ? 'active' : '' }}"
-                                    id="delivery-speedy-tab" data-bs-toggle="tab" data-bs-target="#speedy-delivery"
-                                    type="button" role="tab" aria-controls="speedy-delivery"
-                                    aria-selected="{{ old('delivery_method') === 'speedy' ? 'true' : 'false' }}"
-                                    data-delivery="speedy">
-                                    <span class="checkout__choice-icon"><i class="fa-solid fa-truck-fast"></i></span>
-                                    <span><strong>Спиди</strong><small>Доставка до офис на Спиди</small></span>
-                                </button>
-                                <button
-                                    class="checkout__choice nav-link {{ old('delivery_method') === 'pigeon' ? 'active' : '' }}"
-                                    id="delivery-pigeon-tab" data-bs-toggle="tab" data-bs-target="#pigeon-delivery"
-                                    type="button" role="tab" aria-controls="pigeon-delivery"
-                                    aria-selected="{{ old('delivery_method') === 'pigeon' ? 'true' : 'false' }}"
-                                    data-delivery="pigeon">
-                                    <span class="checkout__choice-icon"><i class="fa-solid fa-truck"></i></span>
-                                    <span><strong>Pigeon Express</strong><small>Доставка до офис на Pigeon
-                                            Express</small></span>
-                                </button>
+
+                                {{-- Registered couriers --}}
+                                @foreach ($couriers as $courier)
+                                    <button
+                                        class="checkout__choice nav-link {{ old('delivery_method') === $courier->slug ? 'active' : '' }}"
+                                        id="delivery-{{ $courier->slug }}-tab" data-bs-toggle="tab"
+                                        data-bs-target="#delivery-{{ $courier->slug }}" type="button"
+                                        role="tab" aria-controls="delivery-{{ $courier->slug }}"
+                                        aria-selected="{{ old('delivery_method') === $courier->slug ? 'true' : 'false' }}"
+                                        data-delivery="{{ $courier->slug }}">
+
+                                        <span class="checkout__choice-icon">
+                                            <i class="fa-solid fa-truck-fast"></i>
+                                        </span>
+
+                                        <span>
+                                            <strong>{{ $courier->name }}</strong>
+                                            <small>Доставка до офис на {{ $courier->name }}</small>
+                                        </span>
+                                    </button>
+                                @endforeach
+
                             </div>
+
                             @error('delivery_method')
                                 <div class="checkout__error">{{ $message }}</div>
                             @enderror
@@ -142,34 +160,47 @@
                                 <div class="checkout__error">{{ $message }}</div>
                             @enderror
 
+
                             <div class="tab-content" id="checkout-delivery-content">
+
+                                {{-- Personal address delivery --}}
                                 <div id="personal-delivery"
                                     class="checkout__panel tab-pane fade {{ old('delivery_method', 'personal') === 'personal' ? 'show active' : '' }}"
                                     role="tabpanel" aria-labelledby="delivery-personal-tab" tabindex="0">
+
                                     <div class="row">
                                         <div class="col-sm-6 checkout__field mb-sm-0">
-                                            <label class="checkout__label" for="city">Град <span
-                                                    class="checkout__required">*</span></label>
+                                            <label class="checkout__label" for="city">
+                                                Град <span class="checkout__required">*</span>
+                                            </label>
+
                                             <select name="city" id="city"
                                                 class="checkout__input attribute-choice">
                                                 <option value="">Напишете град и го изберете</option>
+
                                                 @foreach ($cities as $city)
                                                     <option value="{{ $city->name }}"
                                                         {{ old('city') === $city->name ? 'selected' : '' }}>
-                                                        {{ $city->name }}</option>
+                                                        {{ $city->name }}
+                                                    </option>
                                                 @endforeach
                                             </select>
+
                                             @error('city')
                                                 <div class="checkout__error">{{ $message }}</div>
                                             @enderror
                                         </div>
+
                                         <div class="col-sm-6 checkout__field mb-0">
-                                            <label class="checkout__label" for="billing_address">Адрес <span
-                                                    class="checkout__required">*</span></label>
+                                            <label class="checkout__label" for="billing_address">
+                                                Адрес <span class="checkout__required">*</span>
+                                            </label>
+
                                             <input class="checkout__input" type="text" name="billing_address"
                                                 id="billing_address" value="{{ old('billing_address') }}"
                                                 placeholder="Улица, номер, вход, етаж..."
                                                 autocomplete="street-address">
+
                                             @error('billing_address')
                                                 <div class="checkout__error">{{ $message }}</div>
                                             @enderror
@@ -177,91 +208,62 @@
                                     </div>
                                 </div>
 
-                                <div id="office-delivery"
-                                    class="checkout__panel tab-pane fade {{ old('delivery_method') === 'office' ? 'show active' : '' }}"
-                                    role="tabpanel" aria-labelledby="delivery-office-tab" tabindex="0">
-                                    <div class="checkout__field mb-0">
-                                        <label class="checkout__label" for="ekont_office_list">Офис на Еконт <span
-                                                class="checkout__required">*</span></label>
-                                        <select id="ekont_office_list" class="checkout__input" data-office-select>
-                                            <option value="">Изберете офис на Еконт</option>
-                                            @foreach ($ekontOffices as $office)
-                                                <option value="{{ $office->name }} [{{ $office->office_id }}]"
-                                                    {{ old('delivery_method') === 'office' && old('office_list') === $office->name . ' [' . $office->office_id . ']' ? 'selected' : '' }}>
-                                                    {{ $office->name }} [{{ $office->office_id }}] —
-                                                    {{ $office->city }} — {{ $office->full_address }}
+                                {{-- Dynamically registered courier offices --}}
+                                @foreach ($couriers as $courier)
+                                    <div id="delivery-{{ $courier->slug }}"
+                                        class="checkout__panel tab-pane fade {{ old('delivery_method') === $courier->slug ? 'show active' : '' }}"
+                                        role="tabpanel" aria-labelledby="delivery-{{ $courier->slug }}-tab"
+                                        tabindex="0">
+
+                                        <div class="checkout__field mb-0">
+                                            <label class="checkout__label" for="office-{{ $courier->slug }}">
+
+                                                Офис на {{ $courier->name }}
+                                                <span class="checkout__required">*</span>
+                                            </label>
+
+                                            <select id="office-{{ $courier->slug }}" class="checkout__input"
+                                                data-office-select>
+
+                                                <option value="">
+                                                    Изберете офис на {{ $courier->name }}
                                                 </option>
-                                            @endforeach
-                                        </select>
-                                        <div class="checkout__hint">Изберете удобен офис от списъка.</div>
-                                        @error('office_list')
-                                            @if (old('delivery_method') === 'office')
-                                                <div class="checkout__error">{{ $message }}</div>
-                                            @endif
-                                        @enderror
+
+                                                @foreach ($courier->offices as $office)
+                                                    <option value="{{ $office->id }}"
+                                                        {{ old('delivery_method') === $courier->slug && old('office_list') == $office->id ? 'selected' : '' }}>
+
+                                                        {{ $office->name }}
+                                                        [{{ $office->external_id }}]
+
+                                                        @if ($office->city)
+                                                            — {{ $office->city }}
+                                                        @endif
+
+                                                        @if ($office->address)
+                                                            — {{ $office->address }}
+                                                        @endif
+
+                                                    </option>
+                                                @endforeach
+                                            </select>
+
+                                            <div class="checkout__hint">
+                                                Изберете удобен офис от списъка.
+                                            </div>
+
+                                            @error('office_list')
+                                                @if (old('delivery_method') === $courier->slug)
+                                                    <div class="checkout__error">{{ $message }}</div>
+                                                @endif
+                                            @enderror
+                                        </div>
                                     </div>
-                                </div>
-
-                                <div id="speedy-delivery"
-                                    class="checkout__panel tab-pane fade {{ old('delivery_method') === 'speedy' ? 'show active' : '' }}"
-                                    role="tabpanel" aria-labelledby="delivery-speedy-tab" tabindex="0">
-                                    <div class="checkout__field mb-0">
-                                        <label class="checkout__label" for="speedy_office_list">Офис на Спиди <span
-                                                class="checkout__required">*</span></label>
-                                        <select id="speedy_office_list" class="checkout__input" data-office-select>
-                                            <option value="">Изберете офис на Спиди</option>
-                                            @foreach ($speedyOffices as $office)
-                                                <option value="{{ $office->name }} [{{ $office->office_id }}]"
-                                                    {{ old('delivery_method') === 'speedy' && old('office_list') === $office->name . ' [' . $office->office_id . ']' ? 'selected' : '' }}>
-                                                    {{ $office->name }} [{{ $office->office_id }}] —
-                                                    {{ $office->city }}
-                                                </option>
-                                            @endforeach
-                                        </select>
-                                        <div class="checkout__hint">Изберете удобен офис от списъка.</div>
-                                        @error('office_list')
-                                            @if (old('delivery_method') === 'speedy')
-                                                <div class="checkout__error">{{ $message }}</div>
-                                            @endif
-                                        @enderror
-                                    </div>
-                                </div>
-
-                                <div id="pigeon-delivery"
-                                    class="checkout__panel tab-pane fade {{ old('delivery_method') === 'pigeon' ? 'show active' : '' }}"
-                                    role="tabpanel" aria-labelledby="delivery-pigeon-tab" tabindex="0">
-
-                                    <div class="checkout__field mb-0">
-                                        <label class="checkout__label" for="pigeon_office_list">
-                                            Офис на Pigeon Express <span class="checkout__required">*</span>
-                                        </label>
-
-                                        <select id="pigeon_office_list" class="checkout__input" data-office-select
-                                            name="office_list">
-                                            <option value="">Изберете офис на Pigeon Express</option>
-
-                                            @foreach ($pigeonOffices as $office)
-                                                <option value="{{ $office->address }} [{{ $office->code }}]"
-                                                    {{ old('delivery_method') === 'pigeon' && old('office_list') === $office->address . ' [' . $office->code . ']'
-                                                        ? 'selected'
-                                                        : '' }}>
-                                                    {{ $office->address }} [{{ $office->code }}]
-                                                </option>
-                                            @endforeach
-                                        </select>
-
-                                        <div class="checkout__hint">Изберете удобен офис от списъка.</div>
-
-                                        @error('office_list')
-                                            @if (old('delivery_method') === 'pigeon')
-                                                <div class="checkout__error">{{ $message }}</div>
-                                            @endif
-                                        @enderror
-                                    </div>
-                                </div>
+                                @endforeach
                             </div>
-                            <input type="hidden" name="office_list" id="selected_office"
-                                value="{{ old('office_list') }}">
+
+                            <input type="hidden" name="office_list" id="selected_office" value="{{ old('office_list') }}">
+
                         </div>
 
                         <div class="checkout__card checkout-invoice shadow">
@@ -350,86 +352,87 @@
                                                 {{ $promoCode['promo_code_name'] }}</span><strong>-{{ $promoCode['percentage_promo_code'] }}%</strong>
                                         </div>
                                     @endif
-                                    <div class="checkout__row"><span>Доставка</span><strong>Уточнява се</strong>
-                                    </div>
+                               
                                     <div class="checkout__row checkout__grand"><span>Общо за
                                             продуктите</span><strong>{{ number_format((float) ($subtotal ?? 0), 2, '.', ' ') }}
                                             €</strong></div>
                                 </div>
                             </details>
 
-                            <div class="checkout__card shadow">
-                                <div class="checkout__desktop-items">
-                                    <h2 class="checkout__summary-title">Вашата поръчка</h2>
-                                    @foreach ($products ?? [] as $product)
-                                        <div class="checkout__item">
-                                            <a href="{{ route('shop.show', $product['slug']) }}"><img
-                                                    class="checkout__item-img"
-                                                    src="{{ asset('assets/images/products/' . $product['image']) }}"
-                                                    alt="{{ $product['name'] }}" loading="lazy"></a>
-                                            <div class="checkout__item-main">
-                                                <a class="checkout__item-name"
-                                                    href="{{ route('shop.show', $product['slug']) }}">{{ $product['name'] }}</a>
-                                                <div class="checkout__item-meta">{{ $product['quantity'] }} бр. ×
-                                                    {{ number_format((float) $product['final_price'], 2, '.', ' ') }} €
-                                                    / бр.</div>
-                                                @if ((float) ($product['discount'] ?? 0) > 0)
-                                                    <span class="checkout__discount">-{{ $product['discount'] }}%
-                                                        отстъпка</span>
-                                                @endif
+                            <div class="checkout__summary-shell">
+                                <div class="checkout__card checkout__summary-card shadow">
+                                    <div class="checkout__desktop-items">
+                                        <h2 class="checkout__summary-title">Вашата поръчка</h2>
+                                        <div class="checkout__product-list" aria-label="Продукти в поръчката"
+                                            tabindex="0">
+                                            @foreach ($products ?? [] as $product)
+                                                <div class="checkout__item">
+                                                    <a href="{{ route('shop.show', $product['slug']) }}"><img
+                                                            class="checkout__item-img"
+                                                            src="{{ asset('assets/images/products/' . $product['image']) }}"
+                                                            alt="{{ $product['name'] }}" loading="lazy"></a>
+                                                    <div class="checkout__item-main">
+                                                        <a class="checkout__item-name"
+                                                            href="{{ route('shop.show', $product['slug']) }}">{{ $product['name'] }}</a>
+                                                        <div class="checkout__item-meta">{{ $product['quantity'] }}
+                                                            бр. ×
+                                                            {{ number_format((float) $product['final_price'], 2, '.', ' ') }}
+                                                            €
+                                                            / бр.</div>
+                                                        @if ((float) ($product['discount'] ?? 0) > 0)
+                                                            <span
+                                                                class="checkout__discount">-{{ $product['discount'] }}%
+                                                                отстъпка</span>
+                                                        @endif
+                                                    </div>
+                                                    <span
+                                                        class="checkout__item-total">{{ number_format((float) $product['final_price'] * (int) $product['quantity'], 2, '.', ' ') }}
+                                                        €</span>
+                                                </div>
+                                            @endforeach
+                                        </div>
+                                        @if (!empty($promoCode))
+                                            <div class="checkout__row"><span>Промо код:
+                                                    {{ $promoCode['promo_code_name'] }}</span><strong>-{{ $promoCode['percentage_promo_code'] }}%</strong>
                                             </div>
-                                            <span
-                                                class="checkout__item-total">{{ number_format((float) $product['final_price'] * (int) $product['quantity'], 2, '.', ' ') }}
-                                                €</span>
-                                        </div>
-                                    @endforeach
-                                    @if (!empty($promoCode))
-                                        <div class="checkout__row"><span>Промо код:
-                                                {{ $promoCode['promo_code_name'] }}</span><strong>-{{ $promoCode['percentage_promo_code'] }}%</strong>
-                                        </div>
-                                        @if (isset($promoDiscount))
-                                            <div class="checkout__row"><span>Отстъпка с промо
-                                                    код</span><strong>-{{ number_format((float) $promoDiscount, 2, '.', ' ') }}
-                                                    €</strong></div>
+                                            @if (isset($promoDiscount))
+                                                <div class="checkout__row"><span>Отстъпка с промо
+                                                        код</span><strong>-{{ number_format((float) $promoDiscount, 2, '.', ' ') }}
+                                                        €</strong></div>
+                                            @endif
                                         @endif
-                                    @endif
-                                    <div class="checkout__row"><span>Доставка</span><strong>Уточнява се</strong>
+                                        <div class="checkout__row"><span>Доставка</span><strong>Уточнява се</strong>
+                                        </div>
+                                        <div class="checkout__row checkout__grand"><span>Общо за
+                                                продуктите</span><strong>{{ number_format((float) ($subtotal ?? 0), 2, '.', ' ') }}
+                                                €</strong></div>
+                                        <p class="checkout__note">Доставката се уточнява при потвърждаване на
+                                            поръчката.
+                                        </p>
                                     </div>
-                                    <div class="checkout__row checkout__grand"><span>Общо за
-                                            продуктите</span><strong>{{ number_format((float) ($subtotal ?? 0), 2, '.', ' ') }}
-                                            €</strong></div>
-                                    <p class="checkout__note">Доставката се уточнява при потвърждаване на поръчката.
+
+
+                                    <div class="checkout__promo">
+                                        <h3>Начин на плащане</h3>
+                                        <label class="checkout__payment" for="cash-on-delivery">
+                                            <input type="radio" name="payment_method" id="cash-on-delivery"
+                                                value="cash_on_delivery" checked>
+                                            <span><strong><i class="fa-solid fa-money-bill-wave me-2"></i> Плащане при
+                                                    получаване</strong><small>Заплащате при получаване на
+                                                    пратката.</small></span>
+                                        </label>
+                                    </div>
+                                </div>
+                                <div class="checkout__summary-footer">
+                                    <button class="checkout__submit" type="submit" id="yk-submit-order">
+                                        <i class="fa-solid fa-check"></i> Завърши поръчката
+                                        <i class="fa-solid fa-arrow-right"></i>
+                                    </button>
+                                    <p class="checkout__note text-center">
+                                        <i class="fa-solid fa-lock me-1"></i> Данните се използват за обработка на
+                                        поръчката.
                                     </p>
                                 </div>
-
-                                <div class="checkout__promo">
-                                    <h3>Имате промо код?</h3>
-                                    <div class="checkout__promo-row">
-                                        <input class="checkout__input" type="text" id="promo-code-input"
-                                            value="{{ session('promo_code.promo_code_name', '') }}"
-                                            placeholder="Въведете промо код" autocomplete="off">
-                                        <button class="checkout__promo-btn" type="button"
-                                            id="apply-promo-code">{{ session()->has('promo_code') ? 'Приложен' : 'Приложи' }}</button>
-                                    </div>
-                                    <div id="promo-code-message" class="checkout__hint" role="status"
-                                        aria-live="polite"></div>
-                                </div>
-
-                                <div class="checkout__promo">
-                                    <h3>Начин на плащане</h3>
-                                    <label class="checkout__payment" for="cash-on-delivery">
-                                        <input type="radio" name="payment_method" id="cash-on-delivery"
-                                            value="cash_on_delivery" checked>
-                                        <span><strong><i class="fa-solid fa-money-bill-wave me-2"></i> Плащане при
-                                                получаване</strong><small>Заплащате при получаване на
-                                                пратката.</small></span>
-                                    </label>
-                                </div>
-                                <button class="checkout__submit" type="submit" id="yk-submit-order"><i
-                                        class="fa-solid fa-check"></i> Завърши поръчката <i
-                                        class="fa-solid fa-arrow-right"></i></button>
-                                <p class="checkout__note text-center"><i class="fa-solid fa-lock me-1"></i> Данните
-                                    се използват за обработка на поръчката.</p>
                             </div>
                         </aside>
                     </div>
@@ -443,68 +446,107 @@
             checkoutDelivery();
             checkoutInvoice();
             checkoutPromo();
+            checkoutSubmit();
         });
 
+
         function checkoutDelivery() {
+            const form = document.getElementById('checkout-form');
             const method = document.getElementById('delivery_method');
             const selectedOffice = document.getElementById('selected_office');
+
             const city = document.getElementById('city');
             const address = document.getElementById('billing_address');
-            const ekont = document.getElementById('ekont_office_list');
-            const speedy = document.getElementById('speedy_office_list');
-            const pigeon = document.getElementById('pigeon_office_list');
 
-            const tabs = document.querySelectorAll('#checkout-delivery-tabs [data-delivery]');
+            const tabs = document.querySelectorAll(
+                '#checkout-delivery-tabs [data-delivery]'
+            );
 
+            const officeSelects = document.querySelectorAll(
+                '#checkout-delivery-content [data-office-select]'
+            );
+
+            if (!form || !method || !selectedOffice) return;
+
+            // Find the dropdown belonging to the selected courier
+            function getActiveOfficeSelect() {
+                const activePanel = document.querySelector(
+                    '#checkout-delivery-content .tab-pane.active'
+                );
+
+                if (!activePanel) return null;
+
+                return activePanel.querySelector('[data-office-select]');
+            }
+
+            // Synchronize delivery fields
             function sync() {
                 const isPersonal = method.value === 'personal';
 
-                city.disabled = !isPersonal;
-                city.required = isPersonal;
+                // Personal address fields
+                if (city) {
+                    city.disabled = !isPersonal;
+                    city.required = isPersonal;
+                }
 
-                address.disabled = !isPersonal;
-                address.required = isPersonal;
+                if (address) {
+                    address.disabled = !isPersonal;
+                    address.required = isPersonal;
+                }
 
-                ekont.disabled = method.value !== 'office';
-                speedy.disabled = method.value !== 'speedy';
-                pigeon.disabled = method.value !== 'pigeon';
+                const activeSelect = getActiveOfficeSelect();
 
-                selectedOffice.value = method.value === 'office' ?
-                    ekont.value :
-                    method.value === 'speedy' ?
-                    speedy.value :
-                    method.value === 'pigeon' ?
-                    pigeon.value :
-                    '';
+                // Enable only the selected courier's dropdown
+                officeSelects.forEach(select => {
+                    select.disabled = select !== activeSelect;
+                });
+
+                // Store selected office ID in the hidden input
+                selectedOffice.value = isPersonal ?
+                    '' :
+                    (activeSelect?.value || '');
             }
 
+            // Bootstrap tab switching
             tabs.forEach(tab => {
                 tab.addEventListener('shown.bs.tab', () => {
                     method.value = tab.dataset.delivery;
-
-                    // Clear regular inputs.
-                    address.value = '';
-                    selectedOffice.value = '';
-
-                    // Reset Slim Select instances AND their visible HTML.
-                    [city, ekont, speedy, pigeon].forEach(select => {
-                        if (select.slim) {
-                            select.slim.setSelected('');
-                        } else {
-                            select.value = '';
-                        }
-                    });
-
                     sync();
                 });
             });
 
-            [ekont, speedy, pigeon].forEach(select => {
+            // Office selection
+            officeSelects.forEach(select => {
                 select.addEventListener('change', sync);
             });
 
+            // Validate office before submitting
+            form.addEventListener('submit', event => {
+                sync();
+
+                if (method.value === 'personal') return;
+
+                const activeSelect = getActiveOfficeSelect();
+
+                if (!activeSelect || !activeSelect.value) {
+                    event.preventDefault();
+
+                    if (activeSelect) {
+                        activeSelect.setCustomValidity(
+                            'Моля, изберете офис.'
+                        );
+
+                        activeSelect.reportValidity();
+
+                        activeSelect.setCustomValidity('');
+                    }
+                }
+            });
+
+            // Initialize fields
             sync();
         }
+
 
         function checkoutInvoice() {
             const checkbox = document.getElementById('request_invoice');
@@ -573,6 +615,17 @@
                     e.preventDefault();
                     apply();
                 }
+            });
+        }
+
+        function checkoutSubmit() {
+            const form = document.getElementById('checkout-form');
+            const button = document.getElementById('yk-submit-order');
+            if (!form || !button) return;
+            form.addEventListener('submit', function(event) {
+                if (event.defaultPrevented || !form.checkValidity()) return;
+                button.disabled = true;
+                button.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Обработваме поръчката...';
             });
         }
     </script>

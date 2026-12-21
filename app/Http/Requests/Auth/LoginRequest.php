@@ -2,6 +2,8 @@
 
 namespace App\Http\Requests\Auth;
 
+use App\Models\User;
+use App\Models\Company;
 use Illuminate\Auth\Events\Lockout;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
@@ -42,7 +44,29 @@ class LoginRequest extends FormRequest
     {
         $this->ensureIsNotRateLimited();
 
-        if (! Auth::attempt($this->only('email', 'password'), $this->boolean('remember'))) {
+        $authenticated = Auth::attemptWhen(
+            $this->only('email', 'password'),
+            function (User $user): bool {
+
+                // Check if the user has a registered company.
+                if ($user->company) {
+
+                    // Check if the company is approved.
+                    if ($user->company->status !== Company::STATUS_APPROVED) {
+
+                        throw ValidationException::withMessages([
+                            'email' => 'Вашата фирмена регистрация все още не е одобрена. Ще получите известие по имейл след одобрение.',
+                        ]);
+                    }
+                }
+
+                return true;
+            },
+            $this->boolean('remember')
+        );
+
+        if (!$authenticated) {
+
             RateLimiter::hit($this->throttleKey());
 
             throw ValidationException::withMessages([
@@ -58,9 +82,9 @@ class LoginRequest extends FormRequest
      *
      * @throws ValidationException
      */
-    public function ensureIsNotRateLimited(): void
+    private function ensureIsNotRateLimited(): void
     {
-        if (! RateLimiter::tooManyAttempts($this->throttleKey(), 5)) {
+        if (!RateLimiter::tooManyAttempts($this->throttleKey(), 5)) {
             return;
         }
 
@@ -81,6 +105,6 @@ class LoginRequest extends FormRequest
      */
     public function throttleKey(): string
     {
-        return Str::transliterate(Str::lower($this->string('email')).'|'.$this->ip());
+        return Str::transliterate(Str::lower($this->string('email')) . '|' . $this->ip());
     }
 }

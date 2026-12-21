@@ -19,5 +19,9 @@ class RolesSeeder extends Seeder
         Role::firstOrCreate([
             'role_name' => Role::CLIENT_TYPE_B2B,
         ]);
+
+         Role::firstOrCreate([
+            'role_name' => Role::CLIENT_TYPE_B2C,
+        ]);
     }
 }

@@ -11,8 +11,8 @@ class Role extends Model
 {
 
     const SUPER_ADMIN = 'super_admin';
-    const CLIENT_TYPE_B2B = 'B2BClient';
-    const CLIENT_TYPE_B2C = 'B2BClient';
+    const CLIENT_TYPE_B2B = 'CLIENT_TYPE_B2B';
+    const CLIENT_TYPE_B2C = 'CLIENT_TYPE_B2C';
 
 
     /**

@@ -1,7 +1,7 @@
 <?php
 
 use App\Models\API\City;
-use App\Services\Admin\EkontService;
+use App\Services\EkontService;
 use App\Services\Admin\PigeonExpressService;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Route;
@@ -35,16 +35,16 @@ Route::prefix('admin/api')
             return redirect(route('dashboard'));
         });
 
-        Route::get('/ekont', function () {
-            EkontService::insertOffices();
-        });
+        // Route::get('/ekont', function () {
+        //     EkontService::insertOffices();
+        // });
 
-        Route::get('/speedy', function () {
-            SpeedyService::insertOffices();
-        });
+        // Route::get('/speedy', function () {
+        //     SpeedyService::insertOffices();
+        // });
 
-        Route::get('/pigeon-express', function () {
-            PigeonExpressService::insertOffices();
-        });
+        // Route::get('/pigeon-express', function () {
+        //     PigeonExpressService::insertOffices();
+        // });
 
     });

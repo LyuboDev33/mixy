@@ -15,10 +15,8 @@ class AdminOrdersController extends Controller
     /** Show all orders for the admin*/
     public function index()
     {
-
         $orders = Order::orderBy('id', 'desc')
             ->get();
-
 
         return view('admin.Orders.Index', [
             'orders' => $orders

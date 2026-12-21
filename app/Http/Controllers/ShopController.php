@@ -7,6 +7,7 @@ use App\Models\Admin\PigeonExpressOffice;
 use App\Models\Admin\SpeedyOffice;
 use App\Models\API\City;
 use App\Models\Category;
+use App\Models\Courier;
 use App\Models\Product;
 use App\Services\Admin\AdminProductService;
 use App\Services\ShopService;
@@ -138,10 +139,18 @@ class ShopController extends Controller
             }
         }
 
+        $couriers = Courier::query()
+            ->where('is_active', true)
+            ->with([
+                'offices' => function ($query) {
+                    $query->where('is_active', true)
+                            ->orderBy('name');
+                }
+            ])
+            ->get();
+
         return view('Frontend.shop.Checkout', [
-            'ekontOffices'      => EkontOffice::get(),
-            'speedyOffices'     => SpeedyOffice::get(),
-            'pigeonOffices'     => PigeonExpressOffice::get(),
+            'couriers'          => $couriers,
             'cities'            => City::get(),
             'products'          => $products,
             'subtotal'          => $subtotal,
@@ -196,9 +205,35 @@ class ShopController extends Controller
             $subtotal += $lineTotal;
         }
 
+        // Calculate subtotal in cents to avoid floating-point issues.
+        $subtotalCents = (int) round($subtotal * 100);
+
+        // Retrieve applied promo code from session.
+        $promoCode = Session::get('promo_code', []);
+
+        $promoCodeName = $promoCode['promo_code_name'] ?? null;
+
+        $promoPercentage = $promoCodeName
+            ? min(100, max(0, (float) ($promoCode['percentage_promo_code'] ?? 0)))
+            : 0;
+
+        // Calculate promo code discount.
+        $discountCents = (int) round(
+            $subtotalCents * $promoPercentage / 100
+        );
+
+        $discountAmount = $discountCents / 100;
+
+        // Calculate final total after promo code.
+        $grandTotal = ($subtotalCents - $discountCents) / 100;
+
         return view('Frontend.shop.Cart', [
             'products' => $products,
-            'subtotal' => round($subtotal, 2),
+            'subtotal' => $subtotalCents / 100,
+            'promoCodeName' => $promoCodeName,
+            'promoPercentage' => $promoPercentage,
+            'discountAmount' => $discountAmount,
+            'grandTotal' => $grandTotal,
         ]);
     }
 

@@ -1,11 +1,10 @@
 <?php
 
+use App\Http\Controllers\Dashboard\DashboardOrdersController;
 use App\Http\Controllers\FrontEndController;
-use App\Http\Controllers\OfferController;
 use App\Http\Controllers\OrdersController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ShopController;
-use GuzzleHttp\Client;
 use Illuminate\Support\Facades\Route;
 
 
@@ -21,9 +20,7 @@ Route::get('/contact', [FrontEndController::class, 'contact'])->name('contact');
 Route::get('/about', [FrontEndController::class, 'about'])->name('about');
 Route::get('/obshti-usloviya', [FrontEndController::class, 'conditions'])->name('conditions');
 Route::get('/politika-za-poveritelnost', [FrontEndController::class, 'privacy'])->name('privacy');
-Route::get('/machines', [FrontEndController::class, 'machines'])->name('machines');
-Route::get('/machine/{name}', [FrontEndController::class, 'machine'])->name('machine');
-Route::get('/materials', [FrontEndController::class, 'materials'])->name('materials');
+
 
 /** All routes for the shop*/
 Route::prefix('/shop')->group(function () {
@@ -56,19 +53,19 @@ Route::prefix('wishlist')->group(function () {
 });
 
 
-/** All routes for the services */
-Route::get('/services', [FrontEndController::class, 'services'])->name('services');
-Route::get('/service/{service}', [FrontEndController::class, 'serviceShow'])->name('service.show');
 
-
-Route::get('/dashboard', function () {
-    return view('Backend.dashboard');
-})->middleware(['auth'])->name('dashboard');
 
 Route::middleware('auth')->group(function () {
+    Route::get('/dashboard', [ProfileController::class, 'dashboard'])->name('dashboard');
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
+
+    Route::get('/dashboard/orders', [DashboardOrdersController::class, 'index'])
+        ->name('dashboard.orders.index');
+
+    Route::get('/dashboard/orders/{order_number}', [DashboardOrdersController::class, 'show'])
+        ->name('dashboard.orders.show');
 });
 
 require __DIR__ . '/auth.php';

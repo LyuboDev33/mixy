@@ -17,24 +17,7 @@
         <meta name="application-name" content="ЮКОН ООД">
     @endsection
 
-    <!-- component: electronics/page-header -->
-    <section class="ars-es-pagehead">
-        <div class="ars-container">
-            <nav class="ars-breadcrumb ars-es-crumbs" aria-label="Навигация">
-                <ol>
-                    <li>
-                        <a href="{{ url('/') }}">Начало</a>
-                    </li>
-                    <li>
-                        <a href="{{ route('shop.index') }}">Магазин</a>
-                    </li>
-                    <li aria-current="page">Количка</li>
-                </ol>
-            </nav>
 
-            <h1>Количка</h1>
-        </div>
-    </section>
 
     <!-- Cart -->
     <section class="ars-es-section ars-es-section--top" aria-label="Вашата количка">
@@ -62,18 +45,10 @@
                 </div>
             @endif
 
-            @if ($errors->any())
-                <div class="alert alert-danger mb-4" role="alert">
-                    @foreach ($errors->all() as $error)
-                        <p class="mb-1">{{ $error }}</p>
-                    @endforeach
-                </div>
-            @endif
-
             <div class="ars-cart ars-es-cartpage">
 
                 <div class="ars-es-cartpage__main">
-                    <div class="ars-es-box">
+                    <div class="ars-es-box shadow">
 
                         <div class="ars-es-box__head">
                             <h2>
@@ -236,26 +211,36 @@
                             </table>
 
                             <div class="ars-cart__bar ars-es-cart-bar">
-
                                 <!-- Coupon -->
-                                <form class="ars-coupon ars-es-coupon">
+                                <form method="POST" action="{{ route('checkout.promo.apply') }}"
+                                    class="ars-coupon ars-es-coupon">
                                     <label class="ars-visually-hidden" for="ars-es-coupon">
                                         Промокод
                                     </label>
 
-                                    <input class="ars-input" id="ars-es-coupon" name="coupon"
-                                        placeholder="Въведете промокод" autocomplete="off" >
+                                    <input class="ars-input" id="ars-es-coupon" name="promo_code"
+                                        placeholder="Въведете промокод" autocomplete="off"
+                                        value="{{ $promoCodeName ?? '' }}">
 
-                                    <button type="button" class="ars-btn ars-es-btn-primary" >
+                                    <button type="submit" class="ars-btn ars-es-btn-primary">
                                         Приложи
                                     </button>
 
-                                    <p class="ars-coupon-msg" role="status" aria-live="polite"></p>
                                 </form>
-
                                 <!-- Clear cart -->
 
+
+
                             </div>
+
+
+                            @if ($errors->any())
+                                <div class="alert alert-danger mb-4 rounded-pill w-fit p-2 mt-3" role="alert">
+                                    @foreach ($errors->all() as $error)
+                                        <p class="mb-1">{{ $error }}</p>
+                                    @endforeach
+                                </div>
+                            @endif
                         @else
                             <div class="ars-es-empty ars-es-empty--cart">
                                 <span class="ars-es-empty__ico">
@@ -283,7 +268,7 @@
                 </div>
 
                 <!-- Cart totals -->
-                <aside class="ars-totals ars-es-totals" aria-labelledby="ars-totals-title">
+                <aside class="ars-totals ars-es-totals shadow" aria-labelledby="ars-totals-title">
 
                     <h2 id="ars-totals-title">Обобщение на поръчката</h2>
 
@@ -297,15 +282,13 @@
                             </dd>
                         </div>
 
-                        @if (session('promo_code'))
+                        @if ($promoCodeName)
                             <div class="is-discount">
                                 <dt>
                                     Промокод
-                                    <small>
-                                        {{ session('promo_code.promo_code_name') }}
-                                    </small>
+                                    <small>{{ $promoCodeName }} ({{ number_format($promoPercentage, 0) }}%)</small>
                                 </dt>
-                                <dd>Прилага се при поръчка</dd>
+                                <dd>-{{ number_format($discountAmount, 2, '.', ' ') }} €</dd>
                             </div>
                         @endif
 
@@ -317,8 +300,7 @@
                         <div class="ars-totals__grand">
                             <dt>Общо за продуктите</dt>
                             <dd>
-                                {{ number_format((float) $subtotal, 2, '.', ' ') }}
-                                €
+                                {{ number_format($grandTotal, 2, '.', ' ') }} €
                             </dd>
                         </div>
                     </dl>
@@ -340,12 +322,12 @@
                         Сигурна и защитена поръчка
                     </p>
 
-                    <div class="ars-pay-row">
+                    {{-- <div class="ars-pay-row">
                         <span class="ars-pay-logo">VISA</span>
                         <span class="ars-pay-logo">MC</span>
                         <span class="ars-pay-logo">AMEX</span>
                         <span class="ars-pay-logo">PayPal</span>
-                    </div>
+                    </div> --}}
 
                 </aside>
             </div>

@@ -3,42 +3,65 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\ProfileUpdateRequest;
+use App\Models\Company;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Redirect;
 use Illuminate\View\View;
 
 class ProfileController extends Controller
 {
+
+    /**
+     * Show the dashboard
+     *
+     */
+    public function dashboard () {
+        return view('Backend.dashboard', [
+            'statuses' => Company::COMPANY_STATUSES
+        ]);
+    }
+
     /**
      * Display the user's profile form.
+     *
+     * @return View
      */
     public function edit(Request $request): View
     {
-        return view('profile.edit', [
-            'user' => $request->user(),
+        $user = $request->user()->load('company');
+
+        return view('Backend.profile', [
+            'user' => $user,
         ]);
     }
 
     /**
      * Update the user's profile information.
+     *
+     * @return RedirectResponse
      */
     public function update(ProfileUpdateRequest $request): RedirectResponse
     {
-        $request->user()->fill($request->validated());
+        $user = $request->user();
 
-        if ($request->user()->isDirty('email')) {
-            $request->user()->email_verified_at = null;
+        $user->fill($request->validated());
+
+        if ($user->isDirty('email')) {
+            $user->email_verified_at = null;
         }
 
-        $request->user()->save();
+        $user->save();
 
-        return Redirect::route('profile.edit')->with('status', 'profile-updated');
+        return redirect()
+            ->route('profile.edit')
+            ->with('success', 'Вашият профил беше обновен успешно.');
     }
 
     /**
      * Delete the user's account.
+     *
+     * @return RedirectResponse
      */
     public function destroy(Request $request): RedirectResponse
     {
@@ -55,6 +78,8 @@ class ProfileController extends Controller
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
-        return Redirect::to('/');
+        return redirect()
+            ->route('login')
+            ->with('success', 'Вашият профил беше изтрит успешно.');
     }
 }

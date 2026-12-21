@@ -1,11 +1,11 @@
 <?php
 
 use App\Http\Controllers\Admin\AdminCategoriesController;
+use App\Http\Controllers\Admin\AdminCompaniesController;
 use App\Http\Controllers\Admin\AdminOrdersController;
 use App\Http\Controllers\Admin\AdminProductsController;
 use App\Http\Controllers\Admin\AdminPromoCodesController;
 use App\Http\Controllers\Admin\ProductAttributesController;
-use App\Http\Controllers\OfferController;
 use Illuminate\Support\Facades\Route;
 
 
@@ -35,15 +35,6 @@ Route::prefix('admin')
             Route::get('/create-product-view', [AdminProductsController::class, 'createProductView'])->name('admin.products.create');
             Route::get('/{slug}', [AdminProductsController::class, 'show'])->name('admin.products.show');
             Route::post('/create/{product?}', [AdminProductsController::class, 'create'])->name('admin.product.create');
-            Route::post('/products/{product}/prices', [AdminProductsController::class, 'createPrice'])
-                ->name('admin.products.prices.store');
-
-            Route::put('/products/prices/{productPrice}', [AdminProductsController::class, 'updatePrice'])
-                ->name('admin.products.prices.update');
-
-            Route::delete('/products/prices/{productPrice}', [AdminProductsController::class, 'deletePrice'])
-                ->name('admin.products.prices.delete');
-
             Route::put('/{product}', [AdminProductsController::class, 'update'])->name('admin.product.update');
             Route::delete('/{product:slug}', [AdminProductsController::class, 'destroy'])->name('admin.products.destroy');
             Route::delete('/gallery-image/delete/{product}', [AdminProductsController::class, 'deleteGalleryImage'])
@@ -65,4 +56,12 @@ Route::prefix('admin')
             Route::get('/', [AdminCategoriesController::class, 'index'])->name('admin.category.index');
             Route::post('/categories', [AdminCategoriesController::class, 'create'])->name('category.create');
         });
+
+
+        Route::prefix('companies')
+            ->group(function () {
+                Route::get('/', [AdminCompaniesController::class, 'index'])->name('admin.companies.index');
+                Route::get('/{company_id}', [AdminCompaniesController::class, 'show'])->whereNumber('company_id')->name('admin.companies.show');
+                Route::post('/{company_id}', [AdminCompaniesController::class, 'update'])->whereNumber('company_id')->name('admin.companies.update');
+            });
     });

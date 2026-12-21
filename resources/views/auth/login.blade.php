@@ -33,8 +33,9 @@
     <meta name="application-name" content="ReLux TopShopping">
     <meta name="theme-color" content="#171717">
 
-    {{-- FAVICONS --}}
-    <link rel="icon" sizes="180x180" href="{{ asset('assets/images/favicon/favicon-yukon.png') }}?v={{ time() }}">
+    <!-- Favicon -->
+    <link rel="icon" sizes="180x180"
+        href="{{ asset('/assets_frontend/images/x-favicon.png') }}?v={{ time() }}">
 
 
     <link rel="icon" type="image/svg+xml"
@@ -73,6 +74,21 @@
                             докъдето сте стигнали.
                         </p>
                     </div>
+
+                    @if (session('success'))
+                        <div class="alert alert-success mb-4" role="alert">
+
+                            <strong class="d-block mb-2">
+                                <i class="fa-solid fa-circle-check me-1"></i>
+                                Успешна регистрация!
+                            </strong>
+
+                            <p class="mb-0">
+                                {{ session('success') }}
+                            </p>
+
+                        </div>
+                    @endif
 
                     <form action="{{ route('login') }}" method="post">
                         @csrf

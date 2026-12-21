@@ -5,23 +5,19 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\Product\CreateProductRequest;
 use App\Http\Requests\Admin\Product\UpdateProductRequest;
-use App\Models\Admin\Glass;
 use App\Models\Admin\ProductVariants;
 use App\Models\AttributeType;
 use App\Models\AttributeValue;
 use App\Models\Category;
 use App\Models\Product;
 use App\Models\ProductCategory;
-use App\Models\ProductPrice;
 use App\Services\ImageService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Str;
-use Illuminate\Validation\ValidationException;
 
 class AdminProductsController extends Controller
 {
@@ -351,111 +347,6 @@ class AdminProductsController extends Controller
             ->route('admin.products.index')
             ->with('success', 'Продуктът беше изтрит.');
     }
-
-
-    /**
-     * Create a single quantity-based price for a product.
-     *
-     * @param Request $request
-     * @param Product $product
-     * @return \Illuminate\Http\JsonResponse
-     */
-    public function createPrice(Request $request, Product $product)
-    {
-        $validated = $request->validate([
-            'min_quantity' => 'required|integer|min:1',
-            'max_quantity' => 'nullable|integer|min:1',
-            'price' => 'required|numeric|min:0',
-        ]);
-
-        ProductPrice::create([
-            'product_id' => $product->id,
-            'min_quantity' => $validated['min_quantity'],
-            'max_quantity' => $validated['max_quantity'] ?? null,
-            'price' => $validated['price'],
-        ]);
-
-        $prices = ProductPrice::where('product_id', $product->id)
-            ->orderBy('min_quantity')
-            ->get();
-
-        $html = view('admin.components.create-product-pricing', ['prices' => $prices])->render();
-
-        return response()->json([
-            'success' => true,
-            'message' => 'Цената беше добавена успешно!',
-            'html' => $html,
-        ]);
-    }
-
-
-    /**
-     * Update an existing product price.
-     *
-     * Updates a single price record and returns the refreshed
-     * pricing component as HTML in a JSON response.
-     *
-     * @param Request $request
-     * @param ProductPrice $productPrice
-     * @return \Illuminate\Http\JsonResponse
-     */
-    public function updatePrice(Request $request, ProductPrice $productPrice)
-    {
-        $validated = $request->validate([
-            'min_quantity' => 'required|integer|min:1',
-            'max_quantity' => 'nullable|integer|min:1',
-            'price' => 'required|numeric|min:0',
-        ]);
-
-        $productPrice->update($validated);
-
-        $prices = ProductPrice::where('product_id', $productPrice->product_id)
-            ->orderBy('min_quantity')
-            ->get();
-
-        $html = view('admin.components.create-product-pricing', [
-            'prices' => $prices,
-        ])->render();
-
-        return response()->json([
-            'success' => true,
-            'message' => 'Цената беше редактирана успешно!',
-            'html' => $html,
-        ]);
-    }
-
-
-    /**
-     * Delete an existing product price.
-     *
-     * Deletes a single price record and returns the refreshed
-     * pricing component as HTML in a JSON response.
-     *
-     * @param ProductPrice $productPrice
-     * @return \Illuminate\Http\JsonResponse
-     */
-    public function deletePrice(ProductPrice $productPrice)
-    {
-        $productId = $productPrice->product_id;
-
-        $productPrice->delete();
-
-        $prices = ProductPrice::where('product_id', $productId)
-            ->orderBy('min_quantity')
-            ->get();
-
-        $html = view('admin.components.create-product-pricing', [
-            'prices' => $prices,
-        ])->render();
-
-        return response()->json([
-            'success' => true,
-            'message' => 'Цената беше изтрита успешно!',
-            'html' => $html,
-        ]);
-    }
-
-
 
 
     /**

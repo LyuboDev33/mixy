@@ -71,7 +71,7 @@
 
                                 @forelse ($products as $product)
 
-                                    <div class="col-xl-3 col-lg-4 col-md-6">
+                                    <div class="col-xxl-3 col-xl-4 col-lg-4 col-md-6">
 
                                         <div class="product__all-single shadow bg-white h-100 d-flex flex-column">
 
