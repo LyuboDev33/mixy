@@ -30,37 +30,32 @@
         </div>
         <div class="ars-es-utils">
 
-           @if (Auth::check())
-    <a class="ars-btn ars-es-btn-primary ars-es-promocard__btn"
-        href="{{ route('dashboard') }}">
-        Моят акаунт
-        <i class="ars-core-icon ars-icon--arrow ars-icon ars-i-arrow"
-            aria-hidden="true"></i>
-    </a>
-@else
-    <a class="ars-es-util ars-es-util--account"
-        href="{{ route('login') }}"
-        data-es-account>
-        <span class="ars-es-ico ars-es-ico--user"
-            aria-hidden="true"></span>
-        <span class="ars-es-util__text">
-            <small data-es-account-hello>Вход в</small>
-            <strong>Акаунта</strong>
-        </span>
-    </a>
-@endif
+            @if (Auth::check())
+                <a class="ars-btn ars-es-btn-primary ars-es-promocard__btn" href="{{ route('dashboard') }}">
+                    Моят акаунт
+                    <i class="ars-core-icon ars-icon--arrow ars-icon ars-i-arrow" aria-hidden="true"></i>
+                </a>
+            @else
+                <a class="ars-es-util ars-es-util--account" href="{{ route('login') }}" data-es-account>
+                    <span class="ars-es-ico ars-es-ico--user" aria-hidden="true"></span>
+                    <span class="ars-es-util__text">
+                        <small data-es-account-hello>Вход в</small>
+                        <strong>Акаунта</strong>
+                    </span>
+                </a>
+            @endif
 
             <button type="button" class="ars-es-util ars-es-util--wish" data-es-drawer-open="wishlist"
                 aria-label="Wishlist, 0 items" data-es-count-label="Wishlist, {n} items"><span
                     class="ars-es-ico ars-es-ico--heart" aria-hidden="true"></span><span class="ars-es-count"
                     data-es-count="wishlist" data-zero aria-hidden="true">0</span></button>
-            <a href="{{ route('cart') }}" type="button" class="ars-es-util ars-es-util--cart" data-es-drawer-open="cart"
-                aria-label="Shopping cart, 0 items" data-es-count-label="Shopping cart, {n} items"><span
-                    class="ars-es-ico ars-es-ico--cart" aria-hidden="true"></span>
-                    <span
-                    class="ars-es-count ars-es-count--accent" data-es-count="cart" data-zero
+            <a href="{{ route('cart') }}" type="button" class="ars-es-util ars-es-util--cart"
+                data-es-drawer-open="cart" aria-label="Shopping cart, 0 items"
+                data-es-count-label="Shopping cart, {n} items"><span class="ars-es-ico ars-es-ico--cart"
+                    aria-hidden="true"></span>
+                <span class="ars-es-count ars-es-count--accent" data-es-count="cart" data-zero
                     aria-hidden="true">{{ count(Session::get('products', [])) }}</span><span class="ars-es-util__text">
-                        <small>Количка</small></span></a>
+                    <small>Количка</small></span></a>
             <button class="ars-es-util ars-nav-toggle" type="button" aria-controls="ars-primary-nav"
                 aria-expanded="false" aria-label="Open menu"><span class="ars-es-ico ars-es-ico--menu"
                     aria-hidden="true"></span></button>
@@ -70,12 +65,14 @@
     <div class="ars-es-navbar">
         <div class="ars-container ars-es-navbar__inner">
             <nav class="ars-nav ars-es-nav" id="ars-primary-nav" aria-label="Primary" data-ar-nav>
-                <div class="ars-es-nav__head"><a href="index.html" class="ars-es-logo"
-                        aria-label="Arshan Electronics home"><span class="ars-es-logo__mark" aria-hidden="true"><i
-                                class="ars-icon ars-i-arshan-electronics-home" aria-hidden="true"></i></span><span
-                            class="ars-es-logo__word">Arshan</span></a><button type="button" class="ars-es-util"
-                        data-es-nav-close aria-label="Close menu"><i class="ars-core-icon ars-icon ars-i-close"
-                            aria-hidden="true"></i></button></div>
+                <div class="ars-es-nav__head">
+                    <a href="index.html" class="ars-es-logo" aria-label="Arshan Electronics home">
+                        <span class="ars-es-logo__mark" aria-hidden="true">
+                            <i class="ars-icon ars-i-arshan-electronics-home" aria-hidden="true"></i>
+                        </span><span class="ars-es-logo__word">Arshan</span></a><button type="button"
+                        class="ars-es-util" data-es-nav-close aria-label="Close menu"><i
+                            class="ars-core-icon ars-icon ars-i-close" aria-hidden="true"></i></button>
+                </div>
                 <ul class="ars-nav__list">
                     <li class="ars-nav__item" data-ar-nav-key="home"><a href="index.html"
                             class="ars-nav__link">Home</a></li>
@@ -306,32 +303,9 @@
                     <li class="ars-nav__item" data-ar-nav-key="contact"><a href="contact.html"
                             class="ars-nav__link">Contact</a></li>
                 </ul>
-                <div class="ars-es-nav__extras">
-                    <button type="button" class="ars-es-nav__extra" data-es-drawer-open="wishlist"><span
-                            class="ars-es-ico ars-es-ico--heart" aria-hidden="true"></span>Wishlist <span
-                            class="ars-es-count ars-es-count--inline" data-es-count="wishlist"
-                            data-zero>0</span></button>
-                    <button type="button" class="ars-es-nav__extra" data-es-drawer-open="compare"><span
-                            class="ars-es-ico ars-es-ico--compare" aria-hidden="true"></span>Compare <span
-                            class="ars-es-count ars-es-count--inline" data-es-count="compare"
-                            data-zero>0</span></button>
-                    <a class="ars-es-nav__extra" href="my-account.html#ars-panel-orders"><span
-                            class="ars-es-ico ars-es-ico--shipping" aria-hidden="true"></span>Track Order</a>
-                    <a class="ars-es-nav__extra ars-es-nav__extra--deal" href="shop-grid.html?tag=sale"><svg
-                            class="ars-core-icon" aria-hidden="true" viewBox="0 0 24 24">
-                            <g>
-                                <path
-                                    d="M12 21a7 7 0 0 0 7-7c0-4-3-6-4-10-2 2-3 4-3 6-1-1-2-2-2-4-2 2-5 5-5 8a7 7 0 0 0 7 7z" />
-                            </g>
-                        </svg>Today’s Deals</a>
-                </div>
+
             </nav>
-            <div class="ars-es-navbar__promo">
-                <a href="shop-grid.html?tag=sale"><i class="ars-core-icon ars-icon ars-i-tag"
-                        aria-hidden="true"></i>Special Offers</a>
-                <a href="index.html#ars-deal"><i class="ars-core-icon ars-icon ars-i-fire"
-                        aria-hidden="true"></i>Today’s Deals</a>
-            </div>
+
         </div>
     </div>
 </header>
